@@ -4398,11 +4398,13 @@
       currency: 'USD',
       stock: 29,
       maxPerOrder: 3,
+      shipping: 35,
       opensOn: '2026-12-01',
       sheetUrl: '',
       form: {
         title: 'Request your packs',
         name: 'Your name', email: 'Email address', country: 'Shipping country', quantity: 'Packs', notes: 'Notes (optional)',
+        address: 'Address (street and number)', address2: 'Apartment, suite, etc. (optional)', city: 'City', state: 'State / Region (optional)', postal: 'Postal code', phone: 'Phone number',
         button: 'Send request',
         note: 'This is a request, not an automatic purchase. We confirm availability and payment (WISE / PayPal / Wire) by email, then ship worldwide with tracking.'
       }
@@ -4431,6 +4433,7 @@
         if (b[k] === undefined) b[k] = JSON.parse(JSON.stringify(BOOSTER_DEFAULTS[k]));
       });
       if (!b.form) b.form = {};
+      if (b.form.address === undefined && /^\s*address/i.test(String(b.form.notes || ''))) b.form.notes = BOOSTER_DEFAULTS.form.notes;
       Object.keys(BOOSTER_DEFAULTS.form).forEach((k) => { if (b.form[k] === undefined) b.form[k] = BOOSTER_DEFAULTS.form[k]; });
       if (!Array.isArray(b.blocks)) b.blocks = [];
       return b;
@@ -4508,7 +4511,7 @@
       const b = st.b; const f = b.form;
       // keep what the visitor already typed
       const keep = {};
-      ['bp-name', 'bp-email', 'bp-country', 'bp-qty', 'bp-notes'].forEach((id) => { const x = document.getElementById(id); if (x) keep[id] = x.value; });
+      ['bp-name', 'bp-email', 'bp-country', 'bp-qty', 'bp-address', 'bp-address2', 'bp-city', 'bp-state', 'bp-postal', 'bp-phone', 'bp-notes'].forEach((id) => { const x = document.getElementById(id); if (x) keep[id] = x.value; });
 
       const lbl = (key) => isEditMode
         ? `<span data-placeholder="${key}" ${editAttrs(`updateBoosterForm('${key}', readEditableText(this))`)}>${escapeHtml(f[key])}</span>`
@@ -4531,7 +4534,13 @@
           <div><label ${lf('bp-email')}>${lbl('email')} *</label><input id="bp-email" name="email" type="email" autocomplete="email" required /></div>
           <div><label ${lf('bp-country')}>${lbl('country')} *</label><input id="bp-country" name="country" type="text" autocomplete="country-name" required /></div>
           <div><label ${lf('bp-qty')}>${lbl('quantity')} *</label><select id="bp-qty" name="quantity" onchange="updateBoosterTotal()">${qtyOpts}</select></div>
-          <div class="full"><label ${lf('bp-notes')}>${lbl('notes')}</label><textarea id="bp-notes" name="notes" rows="3"></textarea></div>
+          <div class="full"><label ${lf('bp-address')}>${lbl('address')} *</label><input id="bp-address" name="address" type="text" autocomplete="address-line1" maxlength="120" required /></div>
+          <div class="full"><label ${lf('bp-address2')}>${lbl('address2')}</label><input id="bp-address2" name="address2" type="text" autocomplete="address-line2" maxlength="80" /></div>
+          <div><label ${lf('bp-city')}>${lbl('city')} *</label><input id="bp-city" name="city" type="text" autocomplete="address-level2" maxlength="60" required /></div>
+          <div><label ${lf('bp-state')}>${lbl('state')}</label><input id="bp-state" name="state" type="text" autocomplete="address-level1" maxlength="60" /></div>
+          <div><label ${lf('bp-postal')}>${lbl('postal')} *</label><input id="bp-postal" name="postal" type="text" autocomplete="postal-code" maxlength="20" required /></div>
+          <div><label ${lf('bp-phone')}>${lbl('phone')} *</label><input id="bp-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required /></div>
+          <div class="full"><label ${lf('bp-notes')}>${lbl('notes')}</label><textarea id="bp-notes" name="notes" rows="3" maxlength="500"></textarea></div>
           <input class="bp-hp" type="text" name="website" id="bp-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="full" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between">
             <span class="bp-total" id="bp-total"></span>
@@ -4557,7 +4566,11 @@
       if (!t) return;
       const b = getBooster(isEditMode);
       const q = parseInt((document.getElementById('bp-qty') || {}).value, 10) || 1;
-      t.textContent = `Total: $${(q * (Number(b.price) || 0)).toLocaleString('en-US')} ${b.currency} + shipping`;
+      const sub = q * (Number(b.price) || 0);
+      const ship = Number(b.shipping) || 0;
+      t.textContent = ship > 0
+        ? `Total: $${(sub + ship).toLocaleString('en-US')} ${b.currency} ($${sub.toLocaleString('en-US')} + $${ship.toLocaleString('en-US')} shipping)`
+        : `Total: $${sub.toLocaleString('en-US')} ${b.currency} + shipping`;
     }
 
     function boosterThanks(q, email) {
@@ -4575,9 +4588,11 @@
       if (boosterSending) return;
       const st = boosterState();
       const g = (id) => String((document.getElementById(id) || {}).value || '').trim();
-      const data = { name: g('bp-name'), email: g('bp-email'), country: g('bp-country'), quantity: parseInt(g('bp-qty'), 10) || 1, notes: g('bp-notes'), website: g('bp-hp') };
-      if (!data.name || !/^\S+@\S+\.\S+$/.test(data.email) || !data.country) {
-        boosterMsg = { tone: 'err', text: 'Please fill in your name, a valid email and your shipping country.' };
+      const data = { name: g('bp-name'), email: g('bp-email'), country: g('bp-country'), quantity: parseInt(g('bp-qty'), 10) || 1,
+        address: g('bp-address'), address2: g('bp-address2'), city: g('bp-city'), state: g('bp-state'), postal: g('bp-postal'), phone: g('bp-phone'),
+        notes: g('bp-notes'), website: g('bp-hp') };
+      if (!data.name || !/^\S+@\S+\.\S+$/.test(data.email) || !data.country || !data.address || !data.city || !data.postal || data.phone.replace(/\D/g, '').length < 6) {
+        boosterMsg = { tone: 'err', text: 'Please fill in all the required fields (*): name, a valid email, country, address, city, postal code and a phone number.' };
         renderBoosterBuy(); return;
       }
       if (st.soldOut || st.notYet) return;
@@ -4593,7 +4608,7 @@
           } else {
             boosterRequested = typeof j.requested === 'number' ? j.requested : boosterRequested + data.quantity;
             boosterMsg = boosterThanks(data.quantity, data.email);
-            ['bp-name', 'bp-email', 'bp-country', 'bp-notes'].forEach((id) => { const x = document.getElementById(id); if (x) x.value = ''; });
+            ['bp-name', 'bp-email', 'bp-country', 'bp-address', 'bp-address2', 'bp-city', 'bp-state', 'bp-postal', 'bp-phone', 'bp-notes'].forEach((id) => { const x = document.getElementById(id); if (x) x.value = ''; });
           }
         } else {
           const key = (document.querySelector('#web3forms-form [name="access_key"]') || {}).value;
@@ -4601,7 +4616,7 @@
             method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify({
               access_key: key, subject: `First Series request: ${data.quantity} pack(s)`, from_name: data.name, email: data.email,
-              name: data.name, country: data.country, packs: data.quantity,
+              name: data.name, country: data.country, address: data.address, address_2: data.address2, city: data.city, state_region: data.state, postal_code: data.postal, phone: data.phone, packs: data.quantity,
               total: `$${data.quantity * (Number(st.b.price) || 0)} ${st.b.currency}`, notes: data.notes
             })
           });
@@ -4662,6 +4677,7 @@
         <div class="bp-settings">
           <div><label>Price per pack (USD)</label><input type="number" min="0" value="${escapeHtml(String(b.price))}" onchange="updateBoosterNum('price', this.value, 0)" /></div>
           <div><label>Total stock (packs)</label><input type="number" min="0" value="${escapeHtml(String(b.stock))}" onchange="updateBoosterNum('stock', this.value, 0)" /></div>
+          <div><label>Shipping per request (USD, 0 = show just "+ shipping")</label><input type="number" min="0" value="${escapeHtml(String(b.shipping || 0))}" onchange="updateBoosterNum('shipping', this.value, 0); updateBoosterTotal();" /></div>
           <div><label>Max packs per request</label><input type="number" min="1" value="${escapeHtml(String(b.maxPerOrder))}" onchange="updateBoosterNum('maxPerOrder', this.value, 1)" /></div>
           <div><label>Requests open on (empty = now)</label><input type="date" value="${escapeHtml(b.opensOn || '')}" onchange="updateBooster('opensOn', this.value); renderBoosterTop(); renderBoosterBuy();" /></div>
           <div class="wide"><label>Google Sheet URL (Apps Script web app). Empty = requests arrive by email and stock is the number above</label><input type="text" value="${escapeHtml(b.sheetUrl || '')}" placeholder="https://script.google.com/macros/s/…/exec" onchange="updateBooster('sheetUrl', this.value.trim()); loadBoosterCount();" /></div>
