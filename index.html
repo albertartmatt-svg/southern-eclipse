@@ -573,8 +573,11 @@
     #home-view { display: contents; }
     body.booster-view #home-view { display: none; }
     .cover-slide[data-link] { cursor: pointer; }
-    .cover-cta { position: absolute; left: 1.25rem; bottom: 3.4rem; z-index: 4; padding: .55rem .95rem; background: var(--ink-primary); color: #F8FAFC; font-family: var(--font-accent); font-size: .82rem; letter-spacing: .04em; text-decoration: none; border: 1px solid rgba(255,255,255,.35); border-radius: 2px; }
-    .cover-cta:hover { background: #fff; color: var(--ink-primary); }
+    .cover-cta { position: absolute; left: 1.25rem; bottom: 3.4rem; z-index: 6; padding: .7rem 1.2rem; background: #00BFFF; color: #0C2340; font-family: var(--font-accent); font-weight: 700; font-size: .88rem; letter-spacing: .05em; text-transform: uppercase; text-decoration: none; border: 0; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,191,255,.55), 0 8px 26px rgba(0,191,255,.45); transition: opacity .5s ease, background-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease; animation: ctaPulse 2.4s ease-in-out infinite; opacity: 0; visibility: hidden; pointer-events: none; }
+    .cover-cta.is-active { opacity: 1; visibility: visible; pointer-events: auto; }
+    .cover-cta:hover, .cover-cta:focus-visible { background: #0C2340; color: #00BFFF; transform: translateY(-2px); box-shadow: 0 0 0 1px #00BFFF, 0 10px 30px rgba(0,191,255,.55); animation: none; outline: none; }
+    @keyframes ctaPulse { 0%, 100% { box-shadow: 0 0 0 1px rgba(0,191,255,.55), 0 8px 26px rgba(0,191,255,.40); } 50% { box-shadow: 0 0 0 1px rgba(0,191,255,.9), 0 8px 34px rgba(0,191,255,.75); } }
+    @media (prefers-reduced-motion: reduce) { .cover-cta { animation: none; } }
     .booster-page { width: 100%; }
     .bp-wrap { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
     @media (min-width: 640px) { .bp-wrap { padding: 2rem 1.5rem 4rem; } }
@@ -668,67 +671,46 @@
     "collectorNote": "Artist Proofs & originals. Worldwide tracked shipping directly from South America.\nCommission slots open selectively per artist.\nNeed anything else? Let me know!\nFree random signed cards with each purchase!",
     "banners": [
       {
-        "url": "images/banner-banner1-2-1795937397839.webp",
-        "fit": "cover",
-        "posX": 40,
-        "posY": 50,
-        "zoom": 100,
-        "link": "#booster",
-        "linkLabel": "GET YOURS HERE!"
-      },
-      {
         "url": "images/banner-banner-nestor-1795152625816.webp",
         "fit": "cover",
         "posX": 0,
         "posY": 50,
-        "zoom": 100,
-        "link": "",
-        "linkLabel": ""
+        "zoom": 100
       },
       {
         "url": "images/banner-banner-2-1795152633708.webp",
         "fit": "cover",
         "posX": 0,
         "posY": 50,
-        "zoom": 100,
-        "link": "",
-        "linkLabel": ""
+        "zoom": 100
       },
       {
         "url": "images/banner-shipping-banner-1795152655032.webp",
         "fit": "cover",
         "posX": 0,
         "posY": 50,
-        "zoom": 100,
-        "link": "",
-        "linkLabel": ""
+        "zoom": 100
       },
       {
         "url": "images/banner-banne-4-1795152663312.webp",
         "fit": "cover",
         "posX": 0,
         "posY": 50,
-        "zoom": 100,
-        "link": "",
-        "linkLabel": ""
+        "zoom": 100
       },
       {
         "url": "images/banner-banne-3-1795152643901.webp",
         "fit": "cover",
         "posX": 50,
         "posY": 50,
-        "zoom": 100,
-        "link": "",
-        "linkLabel": ""
+        "zoom": 100
       },
       {
         "url": "images/banner-banne-6-1795152670275.webp",
         "fit": "cover",
         "posX": 53,
         "posY": 50,
-        "zoom": 100,
-        "link": "",
-        "linkLabel": ""
+        "zoom": 100
       }
     ],
     "trust": {
@@ -2251,8 +2233,8 @@
     "enabled": true,
     "kicker": "First Series",
     "title": "SOUTHERN ECLIPSE BOOSTERS",
-    "tagline": "We are launching an ultra-limited run of just 30 premium Mystery Packs in collaboration with a curated group of artists. Each pack costs $200 USD and brings together original art and collector pieces in every pull.",
-    "intro": "A rare piece of South America, **unseen on the convention circuit.**\n++A first-of-its-kind bridge to the far south:++ own original art from MTG illustrators whose work travels the world.",
+    "tagline": "We are launching an ultra-limited run of just 30 premium Mystery Packs in collaboration with a curated group of artists. Each pack costs $200 USD and brings together original art and collector pieces in every pull.\n\n++**Every pack includes:**++\n-1 guaranteed sketched Artist Proof (AP)\n-2 signed cards or tokens\n-1 blank but signed Artist Proof (AP), or, in this spot, a card from Ledania's Art Series with a sketch (not an AP, but a card featuring an original illustration)\n\n**Mythic Hit (1 in every 6 packs)**: A chance at a top-tier piece from the artist (such as a full-color acrylic painting or a detailed mixed-technique ink piece, like Wero's ink work).\n\nAll items come protected in sleeves inside their boosters, packed safely inside their envelopes.",
+    "intro": "Write here what makes this booster special: what each pack contains, who made the art, how many packs exist.",
     "heroImage": "images/first-series-portada-1-1795932891683.webp",
     "blocks": [
       {
@@ -2290,8 +2272,7 @@
       "notes": "Address (Postal code, street, street number, apartment or other details, phone number and any possible detail requested)",
       "button": "Send request",
       "note": "This is a request, not an automatic purchase. We confirm availability and payment (WISE / PayPal / Wire) by email, then ship worldwide with tracking.\nShipping will begin on December 20th after production is finished."
-    },
-    "details": "++**Every pack includes:**++\n-1 guaranteed sketched Artist Proof (AP)\n-2 signed cards or tokens\n-1 blank but signed Artist Proof (AP), or, in this spot, a card from Ledania's Art Series with a sketch (not an AP, but a card featuring an original illustration)\n\n**Mythic Hit (1 in every 6 packs)**: A chance at a top-tier piece from the artist (such as a full-color acrylic painting or a detailed mixed-technique ink piece, like Wero's ink work).\n\nAll items come protected in sleeves inside their boosters, packed safely inside their envelopes."
+    }
   }
 }
   </script>
@@ -2369,6 +2350,7 @@
       Edit Banner
     </button>
     <div class="cover-scrim"></div>
+    <div id="cover-ctas"></div>
     <div class="cover-ui">
       <div class="cover-ui-inner">
         <div class="cover-bars" id="cover-bars"></div>
@@ -6699,6 +6681,7 @@
     function show(n) {
       idx = (n + slides.length) % slides.length;
       slideEls.forEach((el, i) => el.classList.toggle('is-active', i === idx));
+      document.querySelectorAll('#cover-ctas .cover-cta').forEach((a) => a.classList.toggle('is-active', Number(a.dataset.i) === idx));
       barEls.forEach((el, i) => {
         el.classList.remove('is-current', 'is-done');
         void el.offsetWidth; // restart the fill animation
@@ -6744,12 +6727,15 @@
         const fit = s.fit === 'contain' ? 'fit-contain' : '';
         const fg = `object-position:${s.posX}% ${s.posY}%; scale:${s.zoom / 100}; transform-origin:${s.posX}% ${s.posY}%;`;
         const err = `this.onerror=null;this.src='${PLACEHOLDER}'`;
-        const cta = s.link ? `<a class="cover-cta" href="${esc(s.link)}" ${/^https:/.test(s.link) ? 'target="_blank" rel="noopener noreferrer"' : ''}>${esc(s.linkLabel || 'Learn more')} →</a>` : '';
-        return `<div class="cover-slide ${fit}" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${slides.length}" ${s.link ? `data-link="${esc(s.link)}"` : ''}>${cta}
+        return `<div class="cover-slide ${fit}" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${slides.length}">
           <img class="bg" src="${src}" alt="" aria-hidden="true" onerror="${err}" />
           <img class="fg" src="${src}" alt="${esc(s.alt)}" style="${fg}" ${i === 0 ? '' : 'loading="lazy"'} onerror="${err}" />
         </div>`;
       }).join('');
+
+      document.getElementById('cover-ctas').innerHTML = slides.map((s, i) => s.link
+        ? `<a class="cover-cta" data-i="${i}" href="${esc(s.link)}" ${/^https:/.test(s.link) ? 'target="_blank" rel="noopener noreferrer"' : ''}>${esc(s.linkLabel || 'Learn more')} →</a>`
+        : '').join('');
 
       bars.innerHTML = slides.map((_, i) =>
         `<button type="button" class="cover-bar" data-i="${i}" aria-label="Go to image ${i + 1}"><i></i></button>`).join('');
