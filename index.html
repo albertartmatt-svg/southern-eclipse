@@ -6,6 +6,7 @@
   <title>southern eclipse — South American Art &amp; Artist Proofs Agency</title>
   <meta name="description" content="Curated Artist Proofs, original card paintings, and private commissions from South America's premier fantasy and TCG illustrators." />
 <meta name="google-site-verification" content="6ppgUJMUWSrQYyirwGq62ntXOxQhjR5frGkOiLV47uM" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2311161C'/%3E%3Ccircle cx='20.6' cy='13.7' r='9.1' fill='%23FAFBFD'/%3E%3C/svg%3E" />
   <!-- Google Fonts: Unbounded, Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -166,6 +167,7 @@
     /* 5. Hero: two-column editorial layout, note becomes an annotation */
     .hero-grid { display: grid; gap: 2rem; align-items: end; }
     @media (min-width: 1024px) { .hero-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 4rem; } }
+    body #hero-tagline, body #hero-collector-note { white-space: pre-line; }
     body #hero-collector-note {
       border: 0; border-left: 3px solid var(--accent-botanical);
       border-radius: 0; padding: 1rem 1.25rem;
@@ -332,6 +334,203 @@
     }
     .cover-edit:hover { background: var(--accent-glacial); }
     body.edit-mode-active .cover-edit { display: inline-flex; }
+
+    /* =====================================================================
+       MOXFIELD POP-UP — grid fix + detail viewer
+       ===================================================================== */
+    /* Fix: rows were squeezed to equal slices of the modal height, cropping every card to a thin strip */
+    #mx-cards-grid { align-content: start; grid-auto-rows: max-content; }
+
+    .mx-tile {
+      background: #fff; border: 1px solid var(--border-hairline); border-radius: 2px; overflow: hidden;
+      cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+    .mx-tile:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink-primary); border-color: var(--ink-primary); }
+    .mx-tile:focus-visible { outline: 2px solid var(--accent-glacial); outline-offset: 2px; }
+    .mx-tile.is-selected { border-color: var(--ink-primary); box-shadow: 4px 4px 0 var(--accent-botanical); }
+    .mx-tile-name { font-size: .75rem; font-weight: 600; line-height: 1.3; color: var(--ink-primary);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .mx-viewer { display: none; }
+    @media (min-width: 1024px) {
+      .mx-viewer { display: flex; flex-direction: column; width: 380px; flex: none; min-height: 0; overflow-y: auto;
+        border-left: 1px solid var(--ink-primary); background: var(--surface-frost); }
+      .mx-v-back { display: none; }
+    }
+    @media (max-width: 1023.98px) {
+      .mx-viewer.is-open { display: flex; flex-direction: column; position: absolute; inset: 0; z-index: 5;
+        overflow-y: auto; background: var(--surface-frost); }
+    }
+    .mx-v-back { align-self: flex-start; margin: .75rem 0 0 1rem; padding: .35rem .6rem; font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem; border: 1px solid var(--border-hairline); border-radius: 2px; background: #fff; color: var(--ink-primary); cursor: pointer; }
+    .mx-v-stage { display: flex; justify-content: center; padding: 1.25rem 1.25rem .5rem; background: #F1F4F7; border-bottom: 1px solid var(--border-hairline); }
+    .mx-v-stage img { width: 100%; max-width: 280px; max-height: 46vh; aspect-ratio: 5 / 7; object-fit: contain;
+      filter: drop-shadow(0 14px 18px rgba(17, 22, 28, .3)); }
+    .mx-v-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: .75rem; background: #F1F4F7; border-bottom: 1px solid var(--border-hairline); }
+    .mx-v-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; background: #fff;
+      color: var(--ink-primary); border: 1px solid var(--ink-primary); border-radius: 2px; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+    .mx-v-btn:hover { background: var(--ink-primary); color: #fff; }
+    .mx-v-btn svg { width: 16px; height: 16px; }
+    .mx-v-count { font-family: 'JetBrains Mono', monospace; font-size: .8rem; min-width: 5rem; text-align: center; color: var(--ink-primary); }
+    .mx-v-info { padding: 1rem 1.25rem 1.25rem; display: flex; flex-direction: column; gap: .5rem; }
+    .mx-v-name { font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: 1.05rem; line-height: 1.25; letter-spacing: -0.02em; color: var(--ink-primary); }
+    .mx-v-meta { font-family: 'JetBrains Mono', monospace; font-size: .72rem; color: #4A5564; }
+    .mx-v-type { font-size: .8rem; color: #4A5564; }
+    .mx-v-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .25rem; }
+    .mx-v-chip { padding: .2rem .55rem; font-size: .72rem; border: 1px solid var(--border-hairline); border-radius: 2px; background: #F1F4F7; color: var(--ink-primary); }
+    .mx-v-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+    .mx-v-select { flex: 1 1 100%; padding: .65rem 1rem; background: var(--accent-botanical); color: #fff; font-size: .8rem; font-weight: 600;
+      border-radius: 2px; cursor: pointer; transition: background-color .15s ease; }
+    .mx-v-select:hover { background: #144737; }
+    .mx-v-secondary { flex: 1; padding: .5rem .75rem; font-size: .75rem; border: 1px solid var(--border-hairline); border-radius: 2px; background: #fff; color: var(--ink-primary); cursor: pointer; }
+    .mx-v-secondary:hover { border-color: var(--ink-primary); }
+    .mx-v-credit { margin-top: .5rem; font-size: .68rem; line-height: 1.4; color: #4A5564; }
+
+    /* =====================================================================
+       TECHNOR accent font + new sections
+       ===================================================================== */
+    @font-face {
+      font-family: 'Technor';
+      src: url('fonts/Technor-Variable.ttf') format('truetype');
+      font-weight: 200 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root { --font-accent: 'Technor', 'JetBrains Mono', ui-monospace, monospace; }
+
+    /* Technor takes over the "label" voice (it replaces the mono used for kickers, prices, tags and subtitles) */
+    body .font-mono { font-family: var(--font-accent); }
+    body .font-mono.text-\[10px\] { font-size: 11px; }
+    body .font-mono.text-\[11px\] { font-size: 12px; }
+    /* ...while technical/admin surfaces keep the monospace */
+    #admin-bar .font-mono, #moxfield-popup-modal .font-mono, #moxfield-editor-modal .font-mono,
+    #image-editor-modal .font-mono, #edition-picker-modal .font-mono, #gh-token-modal .font-mono,
+    #toast-banner .font-mono, .mx-v-meta { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .cover-count { font-family: var(--font-accent); }
+
+    /* Artist monogram (shows until a photo is uploaded, or if the photo fails to load) */
+    .avatar-monogram {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-family: var(--font-accent); font-weight: 600; font-size: 1.9rem; letter-spacing: .02em;
+      color: var(--ink-primary);
+      background: radial-gradient(circle at 72% 28%, rgba(46, 90, 120, .16) 0 34%, transparent 35%), #E6ECF2;
+    }
+
+    /* Featured first piece: a full-width row on large screens (the grid switches to 6 columns) */
+    @media (min-width: 1024px) {
+      .stock-grid.has-featured { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .stock-grid.has-featured > article { grid-column: span var(--span, 2); }
+      .stock-grid.has-featured > article.is-featured {
+        grid-column: 1 / -1; display: grid;
+        grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: 1fr auto;
+      }
+      body article.is-featured > div:not([class]) { display: contents; }
+      body article.is-featured > div:not([class]) > div.relative { grid-column: 1; grid-row: 1 / 3; }
+      body article.is-featured > div:not([class]) > div.p-4 { grid-column: 2; grid-row: 1; padding: 1.75rem; }
+      body article.is-featured > div.border-t { grid-column: 2; grid-row: 2; padding: 0 1.75rem 1.75rem; align-self: end; }
+      body article.is-featured .editable-image-wrap { aspect-ratio: 3 / 2; }
+      body article.is-featured h4 { font-size: 1.25rem; line-height: 1.2; }
+      body article.is-featured span.font-mono.text-sm { font-size: 1.1rem; }
+    }
+
+    /* Eclipse divider between artist sections (same crescent as the logo) */
+    body section[id^="artist-"] { position: relative; }
+    body section[id^="artist-"]:not(:first-of-type)::before {
+      content: ''; position: absolute; left: 0; right: 0; top: calc(-1.5rem - 13px); height: 18px; pointer-events: none;
+      background:
+        radial-gradient(circle at calc(50% + 3px) calc(50% - 1.5px), var(--bg-mist) 0 5.5px, transparent 6px),
+        radial-gradient(circle at 50% 50%, var(--ink-primary) 0 8px, transparent 8.5px),
+        radial-gradient(circle at 50% 50%, var(--bg-mist) 0 14px, transparent 14.5px),
+        linear-gradient(var(--border-hairline), var(--border-hairline)) 0 50% / 100% 1px no-repeat;
+    }
+
+    /* Secondary button next to "Request Commission" */
+    .btn-outline { padding: .625rem 1rem; font-size: .75rem; font-weight: 500; border: 1px solid var(--ink-primary); border-radius: 4px;
+      background: transparent; color: var(--ink-primary); cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+    @media (min-width: 640px) { .btn-outline { font-size: .875rem; } }
+    .btn-outline:hover { background: var(--ink-primary); color: #fff; }
+
+    /* Sections after the artists */
+    .after-wrap { max-width: 80rem; width: 100%; margin: 0 auto; padding: 1rem 1rem 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+    .after-wrap > * { min-width: 0; }
+    @media (min-width: 640px) { .after-wrap { padding: 1rem 1.5rem 0; } }
+    .sec-kicker { font-family: var(--font-accent); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-glacial); }
+    .sec-title { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: clamp(1.5rem, 3.2vw, 2.25rem); letter-spacing: -0.04em; line-height: 1.05; color: var(--ink-primary); margin-top: .35rem; }
+
+    .trust { background: var(--surface-frost); border: 1px solid var(--border-hairline); border-top: 4px solid var(--ink-primary); padding: 1.5rem; }
+    @media (min-width: 640px) { .trust { padding: 2.25rem 2rem; } }
+    .trust-steps { display: grid; gap: 1.5rem; margin-top: 1.75rem; list-style: none; padding: 0; }
+    @media (min-width: 768px) { .trust-steps { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
+    .trust-step { border-top: 1px solid var(--ink-primary); padding-top: .9rem; }
+    .trust-step-num { font-family: var(--font-accent); font-size: .85rem; color: var(--accent-botanical); }
+    .trust-step-title { font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: 1.05rem; letter-spacing: -0.03em; margin: .25rem 0 .4rem; color: var(--ink-primary); }
+    .trust-step-text { font-size: .875rem; line-height: 1.55; color: #4A5564; }
+
+    .trust-photos { display: grid; gap: 1rem; margin-top: 2rem; grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 768px) { .trust-photos { grid-template-columns: repeat(4, 1fr); } }
+    .trust-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #E6ECF2; border: 1px solid var(--border-hairline); margin: 0; }
+    .trust-photo img { width: 100%; height: 100%; }
+    .trust-edit-btn { margin-top: 1rem; padding: .5rem .85rem; font-family: var(--font-accent); font-size: .78rem; border: 1px dashed var(--accent-glacial); border-radius: 2px; background: #fff; color: var(--accent-glacial); cursor: pointer; }
+    .trust-edit-btn:hover { background: var(--accent-glacial); color: #fff; }
+    .trust-del { margin-top: .25rem; justify-self: start; border-color: #B91C1C; color: #B91C1C; }
+    .trust-del:hover { background: #B91C1C; color: #fff; }
+
+    .faq-wrap { margin-top: 2.25rem; border-top: 1px solid var(--border-hairline); }
+    .faq-item { border-bottom: 1px solid var(--border-hairline); }
+    .faq-item summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; font-weight: 600; font-size: .95rem; color: var(--ink-primary); }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: '+'; font-family: var(--font-accent); color: var(--accent-botanical); }
+    .faq-item[open] summary::after { content: '–'; }
+    .faq-a { padding: 0 0 1rem; font-size: .875rem; line-height: 1.6; color: #4A5564; max-width: 48rem; }
+    .faq-edit { padding: .9rem 0; display: grid; gap: .4rem; }
+    .faq-edit .faq-a { padding: 0; }
+    .faq-q-edit { font-weight: 600; font-size: .95rem; color: var(--ink-primary); }
+
+    .sold-count { font-family: var(--font-accent); font-size: .8rem; color: #4A5564; margin-top: .5rem; }
+    .sold-strip { display: flex; gap: 1rem; overflow-x: auto; padding: 1.25rem 0 .75rem; scroll-snap-type: x proximity; }
+    .sold-card { flex: 0 0 11rem; scroll-snap-align: start; display: block; text-decoration: none; }
+    .sold-thumb { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #E6ECF2; border: 1px solid var(--border-hairline); }
+    .sold-thumb img { width: 100%; height: 100%; filter: grayscale(1); opacity: .8; transition: filter .2s ease, opacity .2s ease; }
+    .sold-card:hover .sold-thumb img { filter: none; opacity: 1; }
+    .sold-tag { position: absolute; left: 0; bottom: 0; padding: .2rem .55rem; font-family: var(--font-accent); font-size: .72rem; background: var(--ink-primary); color: #F8FAFC; }
+    .sold-title { margin-top: .55rem; font-size: .8rem; font-weight: 600; line-height: 1.3; color: var(--ink-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .sold-artist { margin-top: .15rem; font-family: var(--font-accent); font-size: .72rem; color: #4A5564; }
+
+    .drop-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem;
+      background: var(--ink-primary); color: #F8FAFC; padding: 1.5rem 1.75rem; border-radius: 2px; box-shadow: 6px 6px 0 var(--accent-botanical); }
+    .drop-band h2 { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: clamp(1.25rem, 2.6vw, 1.75rem); letter-spacing: -0.04em; line-height: 1.1; }
+    .drop-next { margin-top: .6rem; display: flex; flex-wrap: wrap; gap: .75rem; font-family: var(--font-accent); font-size: .85rem; }
+    .drop-next-k { opacity: .6; letter-spacing: .06em; }
+    .drop-next-val:empty::before { content: attr(data-placeholder); opacity: .5; }
+    .drop-btn { padding: .7rem 1.25rem; background: var(--accent-botanical); color: #fff; font-size: .85rem; font-weight: 600; border-radius: 2px; cursor: pointer; transition: background-color .15s ease; }
+    .drop-btn:hover { background: #144737; }
+
+    /* Piece viewer (lightbox): image + data sheet */
+    .lb-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1rem; margin: 1rem 0; }
+    @media (min-width: 1024px) { .lb-body { flex-direction: row; gap: 1.5rem; } }
+    .lb-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+    .lb-sheet { flex: none; width: 100%; max-height: 40vh; overflow-y: auto; display: flex; flex-direction: column; gap: .6rem;
+      background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .18); border-top: 3px solid #F8FAFC; padding: 1.1rem 1.25rem; color: #fff; }
+    @media (min-width: 1024px) { .lb-sheet { width: 360px; max-height: none; } }
+    .lb-sheet h3 { font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: 1.15rem; line-height: 1.25; letter-spacing: -0.03em; }
+    .lb-details { font-size: .85rem; line-height: 1.6; color: #CBD5E1; }
+    .lb-buy { margin-top: auto; padding-top: .9rem; border-top: 1px solid rgba(255, 255, 255, .18); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+    .lb-status { align-self: flex-start; padding: .2rem .6rem; font-family: var(--font-accent); font-size: .75rem; border-radius: 2px; }
+    .lb-status.is-available { background: var(--accent-botanical); color: #fff; }
+    .lb-status.is-reserved { background: #FEF3C7; color: #B45309; }
+    .lb-status.is-sold { background: #E2E8F0; color: #475569; }
+
+    /* Instagram links (agency in header/footer, one per artist) */
+    .ig-btn { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .7rem; font-family: var(--font-accent); font-size: .8rem;
+      color: var(--ink-primary); border: 1px solid var(--ink-primary); border-radius: 2px; background: transparent; text-decoration: none; cursor: pointer;
+      transition: background-color .15s ease, color .15s ease; }
+    .ig-btn:hover { background: var(--ink-primary); color: #fff; }
+    .ig-btn svg { width: 15px; height: 15px; flex: none; }
+    .ig-btn.is-icon { padding: 0; width: 36px; height: 36px; justify-content: center; }
+    .ig-btn.is-edit { border-style: dashed; border-color: var(--accent-glacial); color: var(--accent-glacial); }
+    .ig-btn.is-edit:hover { background: var(--accent-glacial); color: #fff; }
+    .ig-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .ig-footer { color: #4A5564; border-color: var(--border-hairline); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#2E5A78] selection:text-white">
@@ -344,7 +543,7 @@
   "agency": {
     "title": "southern eclipse",
     "tagline": "South American artist proofs, original card works & private commissions",
-    "collectorNote": "Artist Proofs & originals. Worldwide tracked shipping directly from South America.Commission slots open selectively per artist.Need anything else? Let me know!Free random signed cards with each purchase!",
+    "collectorNote": "Artist Proofs & originals. Worldwide tracked shipping directly from South America.\nCommission slots open selectively per artist.\nNeed anything else? Let me know!\nFree random signed cards with each purchase!",
     "banners": [
       {
         "url": "images/banner-banner-nestor-1795152625816.webp",
@@ -602,7 +801,7 @@
         {
           "id": "wero-st-1",
           "title": "Artist Proof",
-          "details": "Many artist proofs to choose from, which can include customizable options.Blanks are only sold with commission orders.",
+          "details": "Many artist proofs to choose from, which can include customizable options.\nBlanks are only sold with commission orders.",
           "price": "From $25 USD",
           "status": "Available",
           "image": "images/wero-whatsapp-image-2026-11-15-at-6-5-1794779895204.webp",
@@ -839,7 +1038,7 @@
       "countryCode": "CL",
       "countryName": "Chile",
       "specialty": "Surreal Mythology · Expressive Line & Chromatic Depth",
-      "bio": "Visual artist and illustrator crafting bold mythological forms, intricate linework, and vivid storytelling across collectible card releases. He's also part of many TTRPG communities and has worked for many games, including:\n                  Flesh & Blood, Silberheim, Lone Colossus Games, Mitos y Leyendas and more.",
+      "bio": "Visual artist and illustrator crafting bold mythological forms, intricate linework, and vivid storytelling across collectible card releases. He's also part of many TTRPG communities and has worked for many games, including:\nFlesh & Blood, Silberheim, Lone Colossus Games, Mitos y Leyendas and more.",
       "avatar": "https://instagram.fscl19-1.fna.fbcdn.net/v/t51.82787-19/564537972_18400728796187559_2271570739396298249_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=GHQqpiGnS4GHXV9BAAlG41uNPYYfbmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=e8xF0JDoiAoQ7kNvwEINY_t&_nc_oc=Adoo9W-ogXX6_y1ZpPGtEw9wA13FjxL-gSYMVjd8i3CHOoTWkGwgnm-JEs8VMLj_paM&_nc_zt=24&_nc_ht=instagram.fscl19-1.fna&_nc_gid=oJNBDrx7Srj_4K5ZRQy5jA&_nc_ss=7b6a8&_nc_ct=RQosPBUCFQIAAAA&oh=00_AQTl1yilSdmbfCfi7LAvqfSoptduJ0F2YJXYNpGLPF6S7w&oe=6AFFFAA3",
       "sectionOrder": [
         "stock",
@@ -977,7 +1176,7 @@
         {
           "id": "badilla-st-1",
           "title": "Freestyle techniques",
-          "details": "When it comes to adding color, Francisco knows a very special way to mix techniques.\n                      Also, does very detailed inks.",
+          "details": "When it comes to adding color, Francisco knows a very special way to mix techniques.\nAlso, does very detailed inks.",
           "price": "$220 USD",
           "status": "Sold",
           "image": "images/badilla-whatsapp-image-2026-11-15-at-7-4-1794791547850.webp",
@@ -1404,7 +1603,7 @@
         {
           "id": "ledania-st-2",
           "title": "Roaming Thrones",
-          "details": "Some past foil and non-foil AP, all sold out.These belong to a small batch of collectors around the world.",
+          "details": "Some past foil and non-foil AP, all sold out.\nThese belong to a small batch of collectors around the world.",
           "price": "$300 USD",
           "status": "Sold",
           "image": "images/ledania-roaming-throne-foil-1794793605014.webp",
@@ -1591,7 +1790,7 @@
         {
           "id": "nathanna-st-1",
           "title": "Cards made by Nathanna",
-          "details": "Non-Foil AP and foil · Signed.Open commissions: To be announced soonMedia: Only will work with paper art.Blanks & signed: To be announced soon",
+          "details": "Non-Foil AP and foil · Signed.\nOpen commissions: To be announced soon\nMedia: Only will work with paper art.\nBlanks & signed: To be announced soon",
           "price": "From $600 USD",
           "status": "Available",
           "image": "https://cards.scryfall.io/display/front/b/7/b7873964-b590-47c6-a170-c9290b27e6fc.webp?1783904338",
@@ -1684,7 +1883,7 @@
         {
           "id": "nathanna-pf-1",
           "title": "Some of her works!From Topps to Books!",
-          "details": "Nathanna has magnificent taste, and when she showcases her art, you can see many mixed techniques.But of course, her paper art is unique!",
+          "details": "Nathanna has magnificent taste, and when she showcases her art, you can see many mixed techniques.\nBut of course, her paper art is unique!",
           "image": "images/nathanna-screenshot-440-1794799947720.webp",
           "images": [
             {
@@ -1772,7 +1971,7 @@
         {
           "id": "daniel-st-1",
           "title": "Illusion, from Reality Fracture",
-          "details": "His first card is available for you to grab!\n                      The starting price is for the card + Sketch; other options will be available soon!",
+          "details": "His first card is available for you to grab!\nThe starting price is for the card + Sketch; other options will be available soon!",
           "price": "From $100 USD",
           "status": "Available",
           "image": "https://cards.scryfall.io/display/front/7/b/7bda0b63-fd0f-495d-9eb0-20057571c0ee.webp?1787952525",
@@ -1896,6 +2095,7 @@
         <span class="hidden md:inline-block font-mono text-xs text-[#4A5564]">
           SOUTH AMERICAN ART &amp; ARTIST PROOFS
         </span>
+        <span id="hdr-ig"></span>
         <button type="button" onclick="openInquiryModal({ artistName: 'Southern Eclipse Agency', pieceTitle: 'General Collector / Commission Inquiry' })"
           class="px-4 py-2 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs sm:text-sm font-medium transition shadow-xs">
           Inquire
@@ -1990,6 +2190,15 @@
   </main>
 
   <!-- =====================================================================
+       SOLD ARCHIVE · HOW IT WORKS / FAQ · DROP ALERTS (rendered by renderAll)
+       ===================================================================== -->
+  <div class="after-wrap">
+    <section id="sold-archive" hidden aria-label="Sold archive"></section>
+    <section id="trust-section" class="trust" aria-label="How it works"></section>
+    <section id="drop-alerts" aria-label="Drop alerts"></section>
+  </div>
+
+  <!-- =====================================================================
        FOOTER
        ===================================================================== -->
   <footer class="bg-[#FAFBFD] border-t border-[#DCE2E8] mt-12">
@@ -2001,6 +2210,7 @@
 
       <div class="flex flex-wrap items-center gap-3">
         <span class="font-mono text-xs text-[#4A5564]">Worldwide Tracked Shipping · WISE / PayPal / Wire</span>
+        <span id="ftr-ig"></span>
         <button type="button" onclick="openInquiryModal({ artistName: 'Southern Eclipse Agency', pieceTitle: 'Agency & Shipping Question' })"
           class="px-4 py-2 rounded-xl bg-[#11161C] hover:bg-[#2E5A78] text-white text-xs font-medium transition">
           Contact Agency
@@ -2023,28 +2233,29 @@
       </button>
     </div>
 
-    <div class="relative flex-1 flex items-center justify-center my-4 min-h-0">
-      <button type="button" onclick="navigateLightbox(-1)" class="absolute left-1 sm:left-4 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl flex items-center justify-center transition" aria-label="Previous image">
-        ‹
-      </button>
-      <img id="lb-image" src="" alt="" class="max-h-full max-w-full object-contain rounded-xl shadow-2xl" />
-      <button type="button" onclick="navigateLightbox(1)" class="absolute right-1 sm:right-4 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl flex items-center justify-center transition" aria-label="Next image">
-        ›
-      </button>
-    </div>
-
-    <div class="max-w-3xl w-full mx-auto bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white">
-      <div class="space-y-0.5">
-        <p id="lb-artist" class="font-mono text-xs text-sky-300"></p>
-        <h3 id="lb-title" class="font-semibold text-base sm:text-lg"></h3>
-        <p id="lb-details" class="text-xs text-slate-300"></p>
-      </div>
-      <div class="flex items-center gap-3 shrink-0">
-        <span id="lb-price" class="font-mono text-sm font-medium text-emerald-300"></span>
-        <button type="button" id="lb-inquire-btn" class="px-4 py-2.5 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs sm:text-sm font-medium transition">
-          Inquire About This Piece
+    <div class="lb-body">
+      <div class="lb-stage">
+        <button type="button" onclick="navigateLightbox(-1)" class="absolute left-1 sm:left-4 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl flex items-center justify-center transition" aria-label="Previous">
+          ‹
+        </button>
+        <img id="lb-image" src="" alt="" class="max-h-full max-w-full object-contain rounded-xl shadow-2xl" />
+        <button type="button" onclick="navigateLightbox(1)" class="absolute right-1 sm:right-4 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl flex items-center justify-center transition" aria-label="Next">
+          ›
         </button>
       </div>
+
+      <aside class="lb-sheet">
+        <p id="lb-artist" class="font-mono text-xs text-sky-300"></p>
+        <h3 id="lb-title"></h3>
+        <span id="lb-status" class="lb-status" hidden></span>
+        <div id="lb-details" class="lb-details"></div>
+        <div class="lb-buy">
+          <span id="lb-price" class="font-mono text-sm font-medium text-emerald-300"></span>
+          <button type="button" id="lb-inquire-btn" class="px-4 py-2.5 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs sm:text-sm font-medium transition">
+            Inquire About This Piece
+          </button>
+        </div>
+      </aside>
     </div>
   </div>
 
@@ -2269,7 +2480,7 @@
        MOXFIELD POP-UP VIEWER MODAL (Selectable AP Catalog OR Visual Gallery)
        ===================================================================== -->
   <div id="moxfield-popup-modal" class="fixed inset-0 z-50 hidden bg-[#11161C]/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true">
-    <div class="bg-[#FAFBFD] border border-[#DCE2E8] rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-[#FAFBFD] border border-[#DCE2E8] rounded-2xl max-w-6xl w-full h-[90vh] max-h-[880px] flex flex-col shadow-2xl overflow-hidden">
       <!-- Header -->
       <div class="px-5 py-4 bg-[#FAFBFD] border-b border-[#DCE2E8] flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -2307,8 +2518,11 @@
       </div>
 
       <!-- Cards Grid -->
-      <div id="mx-cards-grid" class="flex-1 overflow-y-auto p-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-        <!-- Populated dynamically -->
+      <div class="relative flex-1 min-h-0 flex flex-col lg:flex-row">
+        <div id="mx-cards-grid" class="flex-1 min-h-0 overflow-y-auto p-5 grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+        <aside id="mx-viewer" class="mx-viewer" aria-live="polite"></aside>
       </div>
     </div>
   </div>
@@ -2429,6 +2643,24 @@
   <!-- =====================================================================
        CUSTOM CONFIRMATION & TOAST NOTIFICATION (Replaces browser alert/confirm)
        ===================================================================== -->
+  <div id="link-editor-modal" class="fixed inset-0 z-[70] hidden bg-[#11161C]/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-[#FAFBFD] border border-[#DCE2E8] rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div>
+        <span class="font-mono text-xs text-[#2E5A78]">LINK</span>
+        <h4 id="link-editor-title" class="font-display-lower font-semibold text-base text-[#11161C] mt-0.5">Instagram</h4>
+      </div>
+      <div class="space-y-1.5">
+        <input type="text" id="link-editor-input" placeholder="@username or https://instagram.com/username" autocomplete="off"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE2E8] text-sm text-[#11161C] focus:outline-none focus:border-[#2E5A78]" />
+        <p class="text-[11px] text-[#4A5564]">Accepts a @username, instagram.com/username or a full link. Leave empty to remove it.</p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="closeLinkEditor()" class="px-3.5 py-2 rounded-xl border border-[#DCE2E8] text-xs font-medium text-[#4A5564]">Cancel</button>
+        <button type="button" onclick="saveLinkEditor()" class="px-4 py-2 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs font-semibold">Save</button>
+      </div>
+    </div>
+  </div>
+
   <div id="confirm-modal" class="fixed inset-0 z-[70] hidden bg-[#11161C]/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="bg-[#FAFBFD] border border-[#DCE2E8] rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <h4 id="confirm-title" class="font-display-lower font-semibold text-base text-[#11161C]">Confirm Removal</h4>
@@ -2509,8 +2741,16 @@
     }
 
     // Automatically converts [Label](https://...) and bare https://... URLs into safe clickable links
+    // Text typed in the visual editor keeps its line breaks (Enter) when saved and shown
+    function readEditableText(el) {
+      return (el.innerText || el.textContent || '').replace(/\u00a0/g, ' ');
+    }
+    function editableHtml(text) {
+      return escapeHtml(text || '').replace(/\r?\n/g, '<br>');
+    }
+
     function formatRichText(rawText) {
-      const escaped = escapeHtml(rawText || '');
+      const escaped = escapeHtml(rawText || '').replace(/\r?\n/g, '<br>');
       const mdLinks = [];
       const withPlaceholders = escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
         const token = `__MDLINK_${mdLinks.length}__`;
@@ -2695,7 +2935,7 @@
           el.setAttribute('contenteditable', 'true');
           el.setAttribute('data-editable', 'true');
           el.oninput = () => {
-            siteData.agency[key] = el.textContent.trim();
+            siteData.agency[key] = readEditableText(el).trim();
             if (key === 'title') brandHeader.textContent = siteData.agency.title;
             markDirty();
           };
@@ -2752,16 +2992,16 @@
 
     function renderStatusPill(status) {
       if (status === 'Available') {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1B5E48]/12 text-[#1B5E48] border border-[#1B5E48]/30 font-mono text-[11px] font-medium backdrop-blur-xs">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#1B5E48]"></span>Available
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1B5E48] text-white border border-[#1B5E48] shadow-sm font-mono text-[11px] font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-white"></span>Available
         </span>`;
       }
       if (status === 'Reserved') {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/30 font-mono text-[11px] font-medium">
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/50 shadow-sm font-mono text-[11px] font-medium">
           <span class="w-1.5 h-1.5 rounded-full bg-[#B45309]"></span>Reserved
         </span>`;
       }
-      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E2E8F0] text-[#475569] border border-[#CBD5E1] font-mono text-[11px] font-medium">
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E2E8F0] text-[#475569] border border-[#CBD5E1] shadow-sm font-mono text-[11px] font-medium">
         Sold
       </span>`;
     }
@@ -2903,7 +3143,12 @@
               return true;
             });
 
-            const stockCardsHtml = visibleStock.map((item) => {
+            const stockTotal = visibleStock.length;
+            const stockRest = stockTotal - 1;
+            const featuredOn = stockTotal >= 3 && (stockRest % 3 === 0 || stockRest % 2 === 0);
+            const featuredSpan = stockRest % 3 === 0 ? 2 : 3;
+
+            const stockCardsHtml = visibleStock.map((item, visIdx) => {
               const itemIdx = artist.stock.findIndex((s) => s.id === item.id);
               const slides = getItemSlides(item);
               const lbStartIndex = lightboxItems.length;
@@ -2924,7 +3169,7 @@
 
               return `
                 <article data-drag-unit="item" data-artist-idx="${artistIdx}" data-collection="stock" data-item-idx="${itemIdx}"
-                  class="group relative bg-[#F1F4F7]/60 border border-[#DCE2E8] rounded-xl overflow-hidden flex flex-col justify-between transition hover:border-[#2E5A78]/60">
+                  class="group relative${featuredOn && visIdx === 0 ? ' is-featured' : ''} bg-[#F1F4F7]/60 border border-[#DCE2E8] rounded-xl overflow-hidden flex flex-col justify-between transition hover:border-[#2E5A78]/60">
                   ${isEditMode ? `
                     <div class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
                       <button type="button" class="drag-handle px-2 h-7 rounded-full bg-[#11161C]/85 hover:bg-[#11161C] text-white font-mono text-xs flex items-center justify-center shadow-md"
@@ -2940,19 +3185,19 @@
                   <div>
                     <div class="relative">
                       ${renderCardMedia(item, artistIdx, 'stock', itemIdx, 'aspect-[4/3]', lbStartIndex, slides)}
-                      <div class="absolute top-2.5 left-2.5 pointer-events-none">
+                      <div class="absolute top-6 left-6 z-10 pointer-events-none">
                         ${renderStatusPill(item.status)}
                       </div>
                     </div>
 
                     <div class="p-4">
-                      <h4 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'stock', ${itemIdx}, 'title', this.textContent)"` : ''}
+                      <h4 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'stock', ${itemIdx}, 'title', readEditableText(this))"` : ''}
                         class="font-semibold text-sm sm:text-base text-[#11161C] leading-snug mb-1">
                         ${escapeHtml(item.title)}
                       </h4>
-                      <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'stock', ${itemIdx}, 'details', this.textContent)"` : ''}
+                      <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'stock', ${itemIdx}, 'details', readEditableText(this))"` : ''}
                         class="text-xs text-[#4A5564] leading-relaxed">
-                        ${isEditMode ? escapeHtml(item.details) : formatRichText(item.details)}
+                        ${isEditMode ? editableHtml(item.details) : formatRichText(item.details)}
                       </p>
 
                       ${renderMoxfieldTrigger(artist, artistIdx, 'stock', item, itemIdx)}
@@ -2975,7 +3220,7 @@
                   </div>
 
                   <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-3 border-t border-[#DCE2E8]/60">
-                    <span ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'stock', ${itemIdx}, 'price', this.textContent)"` : ''}
+                    <span ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'stock', ${itemIdx}, 'price', readEditableText(this))"` : ''}
                       class="font-mono text-sm font-medium text-[#11161C]">
                       ${escapeHtml(item.price)}
                     </span>
@@ -3006,13 +3251,13 @@
                         ⋮⋮
                       </button>` : ''}
                     <div>
-                      <h3 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateSectionMetaField(${artistIdx}, 'stock', 'title', this.textContent)"` : ''}
+                      <h3 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateSectionMetaField(${artistIdx}, 'stock', 'title', readEditableText(this))"` : ''}
                         class="font-display-lower font-semibold text-base sm:text-lg text-[#11161C]">
                         ${escapeHtml(secMeta.title)}
                       </h3>
-                      <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateSectionMetaField(${artistIdx}, 'stock', 'subtitle', this.textContent)"` : ''}
+                      <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateSectionMetaField(${artistIdx}, 'stock', 'subtitle', readEditableText(this))"` : ''}
                         class="font-mono text-xs text-[#4A5564]">
-                        ${isEditMode ? escapeHtml(secMeta.subtitle) : formatRichText(secMeta.subtitle)}
+                        ${isEditMode ? editableHtml(secMeta.subtitle) : formatRichText(secMeta.subtitle)}
                       </p>
                     </div>
                   </div>
@@ -3024,7 +3269,7 @@
                 </div>
 
                 ${visibleStock.length > 0
-                  ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">${stockCardsHtml}</div>`
+                  ? `<div class="stock-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5${featuredOn ? ' has-featured' : ''}" style="--span:${featuredSpan}">${stockCardsHtml}</div>`
                   : `<p class="text-xs font-mono text-[#4A5564] bg-[#F1F4F7] p-4 rounded-xl border border-[#DCE2E8]">No items listed in this stock view.</p>`
                 }
               </div>
@@ -3064,13 +3309,13 @@
                   <div>
                     ${renderCardMedia(comm, artistIdx, 'commissions', commIdx, 'aspect-[16/10]', lbStartIndex, slides)}
                     <div class="p-4">
-                      <h4 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'commissions', ${commIdx}, 'title', this.textContent)"` : ''}
+                      <h4 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'commissions', ${commIdx}, 'title', readEditableText(this))"` : ''}
                         class="font-semibold text-sm sm:text-base text-[#11161C] mb-1">
                         ${escapeHtml(comm.title)}
                       </h4>
-                      <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'commissions', ${commIdx}, 'details', this.textContent)"` : ''}
+                      <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'commissions', ${commIdx}, 'details', readEditableText(this))"` : ''}
                         class="text-xs text-[#4A5564] leading-relaxed">
-                        ${isEditMode ? escapeHtml(comm.details) : formatRichText(comm.details)}
+                        ${isEditMode ? editableHtml(comm.details) : formatRichText(comm.details)}
                       </p>
 
                       ${renderMoxfieldTrigger(artist, artistIdx, 'commissions', comm, commIdx)}
@@ -3078,7 +3323,7 @@
                   </div>
 
                   <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-3 border-t border-[#DCE2E8]/60">
-                    <span ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'commissions', ${commIdx}, 'price', this.textContent)"` : ''}
+                    <span ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'commissions', ${commIdx}, 'price', readEditableText(this))"` : ''}
                       class="font-mono text-xs sm:text-sm font-medium text-[#2E5A78]">
                       ${escapeHtml(comm.price)}
                     </span>
@@ -3101,13 +3346,13 @@
                         ⋮⋮
                       </button>` : ''}
                     <div>
-                      <h3 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateSectionMetaField(${artistIdx}, 'commissions', 'title', this.textContent)"` : ''}
+                      <h3 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateSectionMetaField(${artistIdx}, 'commissions', 'title', readEditableText(this))"` : ''}
                         class="font-display-lower font-semibold text-base sm:text-lg text-[#11161C]">
                         ${escapeHtml(secMeta.title)}
                       </h3>
-                      <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateSectionMetaField(${artistIdx}, 'commissions', 'subtitle', this.textContent)"` : ''}
+                      <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateSectionMetaField(${artistIdx}, 'commissions', 'subtitle', readEditableText(this))"` : ''}
                         class="font-mono text-xs text-[#4A5564]">
-                        ${isEditMode ? escapeHtml(secMeta.subtitle) : formatRichText(secMeta.subtitle)}
+                        ${isEditMode ? editableHtml(secMeta.subtitle) : formatRichText(secMeta.subtitle)}
                       </p>
                     </div>
                   </div>
@@ -3158,13 +3403,13 @@
                 <div>
                   ${renderCardMedia(work, artistIdx, 'portfolio', workIdx, 'aspect-[4/3]', lbStartIndex, slides)}
                   <div class="p-3">
-                    <h4 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'portfolio', ${workIdx}, 'title', this.textContent)"` : ''}
+                    <h4 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'portfolio', ${workIdx}, 'title', readEditableText(this))"` : ''}
                       class="font-medium text-xs sm:text-sm text-[#11161C] leading-snug">
                       ${escapeHtml(work.title)}
                     </h4>
-                    <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'portfolio', ${workIdx}, 'details', this.textContent)"` : ''}
+                    <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateItemField(${artistIdx}, 'portfolio', ${workIdx}, 'details', readEditableText(this))"` : ''}
                       class="font-mono text-[11px] text-[#4A5564] mt-0.5 leading-relaxed">
-                      ${isEditMode ? escapeHtml(work.details) : formatRichText(work.details)}
+                      ${isEditMode ? editableHtml(work.details) : formatRichText(work.details)}
                     </p>
                     ${renderMoxfieldTrigger(artist, artistIdx, 'portfolio', work, workIdx)}
                   </div>
@@ -3183,13 +3428,13 @@
                       ⋮⋮
                     </button>` : ''}
                   <div>
-                    <h3 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateSectionMetaField(${artistIdx}, 'portfolio', 'title', this.textContent)"` : ''}
+                    <h3 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateSectionMetaField(${artistIdx}, 'portfolio', 'title', readEditableText(this))"` : ''}
                       class="font-display-lower font-semibold text-base sm:text-lg text-[#11161C]">
                       ${escapeHtml(secMeta.title)}
                     </h3>
-                    <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateSectionMetaField(${artistIdx}, 'portfolio', 'subtitle', this.textContent)"` : ''}
+                    <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateSectionMetaField(${artistIdx}, 'portfolio', 'subtitle', readEditableText(this))"` : ''}
                       class="font-mono text-xs text-[#4A5564]">
-                      ${isEditMode ? escapeHtml(secMeta.subtitle) : formatRichText(secMeta.subtitle)}
+                      ${isEditMode ? editableHtml(secMeta.subtitle) : formatRichText(secMeta.subtitle)}
                     </p>
                   </div>
                 </div>
@@ -3215,9 +3460,10 @@
               <div class="flex flex-col sm:flex-row items-start gap-5">
                 <div onclick="${isEditMode ? `openImageEditorModal('avatar', ${artistIdx})` : ''}"
                   class="editable-image-wrap relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-[#DCE2E8] shrink-0 bg-[#F1F4F7]">
-                  <img src="${escapeHtml(resolveImageSrc(artist.avatar))}" alt="${escapeHtml(artist.name)}"
-                    onerror="this.src='https://placehold.co/200x200/DCE2E8/4A5564?text=Artist'"
-                    class="w-full h-full object-cover" />
+                  <span class="avatar-monogram" aria-hidden="true">${escapeHtml(getInitials(artist.name))}</span>
+                  ${(artist.avatar && !/placehold\.co/i.test(artist.avatar)) ? `<img src="${escapeHtml(resolveImageSrc(artist.avatar))}" alt="${escapeHtml(artist.name)}"
+                    onerror="this.style.display='none'"
+                    class="relative w-full h-full object-cover" />` : ''}
                 </div>
 
                 <div class="space-y-1.5 max-w-2xl">
@@ -3227,25 +3473,27 @@
                         data-handle-type="artist" data-artist-idx="${artistIdx}" title="Drag to reorder artist">
                         ⋮⋮ Move Artist
                       </button>` : ''}
-                    <h2 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateArtistField(${artistIdx}, 'name', this.textContent)"` : ''}
+                    <h2 ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateArtistField(${artistIdx}, 'name', readEditableText(this))"` : ''}
                       class="font-display-lower font-semibold text-2xl sm:text-3xl text-[#11161C]">
                       ${escapeHtml(artist.name)}
                     </h2>
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F1F4F7] border border-[#DCE2E8] font-mono text-xs text-[#2E5A78]">
-                      <span ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateArtistField(${artistIdx}, 'countryCode', this.textContent)"` : ''}>${escapeHtml(artist.countryCode)}</span>
+                      <span ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateArtistField(${artistIdx}, 'countryCode', readEditableText(this))"` : ''}>${escapeHtml(artist.countryCode)}</span>
                       <span>·</span>
-                      <span ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateArtistField(${artistIdx}, 'countryName', this.textContent)"` : ''}>${escapeHtml(artist.countryName)}</span>
+                      <span ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateArtistField(${artistIdx}, 'countryName', readEditableText(this))"` : ''}>${escapeHtml(artist.countryName)}</span>
                     </span>
                   </div>
 
-                  <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateArtistField(${artistIdx}, 'specialty', this.textContent)"` : ''}
+                  ${renderArtistInstagram(artist, artistIdx)}
+
+                  <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateArtistField(${artistIdx}, 'specialty', readEditableText(this))"` : ''}
                     class="font-mono text-xs sm:text-sm text-[#2E5A78] font-medium">
                     ${escapeHtml(artist.specialty)}
                   </p>
 
-                  <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateArtistField(${artistIdx}, 'bio', this.textContent)"` : ''}
+                  <p ${isEditMode ? `contenteditable="true" data-editable="true" oninput="updateArtistField(${artistIdx}, 'bio', readEditableText(this))"` : ''}
                     class="text-sm text-[#4A5564] leading-relaxed pt-1">
-                    ${isEditMode ? escapeHtml(artist.bio) : formatRichText(artist.bio)}
+                    ${isEditMode ? editableHtml(artist.bio) : formatRichText(artist.bio)}
                   </p>
                 </div>
               </div>
@@ -3254,6 +3502,9 @@
                 <button type="button" onclick="openInquiryModal({ artistName: '${escapeHtml(artist.name).replace(/'/g, "\\'")}', pieceTitle: 'Private Commission Request' })"
                   class="px-4 py-2.5 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs sm:text-sm font-medium transition shadow-xs">
                   Request Commission
+                </button>
+                <button type="button" onclick="notifyArtist(${artistIdx})" class="btn-outline">
+                  Notify me of drops
                 </button>
                 ${isEditMode ? `
                   <button type="button" onclick="deleteArtist(${artistIdx})"
@@ -3279,7 +3530,317 @@
       renderHero();
       renderFilters();
       renderArtists();
+      renderTrust();
+      renderDropAlerts();
+      renderAgencyLinks();
     }
+
+    // =======================================================================
+    // Trust section (how it works, packaging photos, FAQ), sold archive,
+    // drop alerts, avatar monograms. Editable pieces live in siteData.agency
+    // (trust, shippingPhotos, nextDrop) and are saved by "Publish Changes".
+    // =======================================================================
+    const TRUST_DEFAULTS = {
+      steps: [
+        { title: 'Choose', text: 'Browse the artists and pick an available artist proof, or request a commission slot.' },
+        { title: 'Inquire', text: 'Send an inquiry and we confirm availability, details and payment (WISE / PayPal / Wire).' },
+        { title: 'Receive', text: 'Your piece ships worldwide with tracking, directly from South America, with free random signed cards.' }
+      ],
+      faq: [
+        { q: 'How is shipping handled?', a: 'Everything ships worldwide with tracking, directly from South America. We take care of every package!' },
+        { q: 'Which payment methods do you accept?', a: 'WISE, PayPal or Wire.' },
+        { q: 'Can I commission a piece?', a: "Commission slots open selectively per artist. Check each artist's commission menu or send a commission request." },
+        { q: 'What does Reserved mean?', a: 'Someone has already claimed the piece. You can still send a backup inquiry in case it falls through.' }
+      ]
+    };
+
+    function getInitials(name) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return '·';
+      const first = parts[0][0];
+      const second = parts.length > 1 ? parts[parts.length - 1][0] : (parts[0][1] || '');
+      return (first + second).toUpperCase();
+    }
+
+    function getTrust(forEdit) {
+      const agency = siteData.agency;
+      if (!agency.trust) {
+        if (!forEdit) return TRUST_DEFAULTS;
+        agency.trust = JSON.parse(JSON.stringify(TRUST_DEFAULTS));
+      }
+      if (!Array.isArray(agency.trust.steps)) agency.trust.steps = JSON.parse(JSON.stringify(TRUST_DEFAULTS.steps));
+      if (!Array.isArray(agency.trust.faq)) agency.trust.faq = [];
+      return agency.trust;
+    }
+
+    function getShippingSlides() {
+      const arr = (siteData.agency && Array.isArray(siteData.agency.shippingPhotos)) ? siteData.agency.shippingPhotos : [];
+      return arr.filter((s) => s && s.url).map((s) => ({
+        url: s.url,
+        fit: s.fit === 'contain' ? 'contain' : 'cover',
+        posX: s.posX ?? 50,
+        posY: s.posY ?? 50,
+        zoom: s.zoom ?? 100
+      }));
+    }
+
+    function editAttrs(handler) {
+      return isEditMode ? `contenteditable="true" data-editable="true" oninput="${handler}"` : '';
+    }
+
+    function renderTrust() {
+      const el = document.getElementById('trust-section');
+      if (!el) return;
+      const t = getTrust(isEditMode);
+      const photos = getShippingSlides();
+
+      const stepsHtml = (t.steps || []).map((s, i) => `
+        <li class="trust-step">
+          <span class="trust-step-num">${String(i + 1).padStart(2, '0')}</span>
+          <h3 class="trust-step-title" ${editAttrs(`updateTrustStep(${i}, 'title', readEditableText(this))`)}>${escapeHtml(s.title)}</h3>
+          <p class="trust-step-text" ${editAttrs(`updateTrustStep(${i}, 'text', readEditableText(this))`)}>${isEditMode ? editableHtml(s.text) : formatRichText(s.text)}</p>
+        </li>
+      `).join('');
+
+      let photosHtml = '';
+      if (photos.length) {
+        photosHtml = `<div class="trust-photos">${photos.slice(0, 4).map((p, i) => `
+          <figure class="trust-photo" ${isEditMode ? `onclick="openImageEditorModal('shipping', null)" style="cursor:pointer"` : ''}>
+            <img src="${escapeHtml(resolveImageSrc(p.url))}" alt="Packaging photo ${i + 1}" loading="lazy"
+              style="${getFrameStyle(p)}" onerror="this.style.display='none'" />
+          </figure>`).join('')}</div>`;
+      }
+      const photosBtn = isEditMode
+        ? `<button type="button" class="trust-edit-btn" onclick="openImageEditorModal('shipping', null)">${photos.length ? '✎ Edit packaging photos' : '+ Add packaging photos'}</button>`
+        : '';
+
+      const faqHtml = (t.faq || []).map((f, i) => isEditMode ? `
+        <div class="faq-item faq-edit">
+          <div class="faq-q-edit" ${editAttrs(`updateTrustFaq(${i}, 'q', readEditableText(this))`)}>${escapeHtml(f.q)}</div>
+          <div class="faq-a" ${editAttrs(`updateTrustFaq(${i}, 'a', readEditableText(this))`)}>${editableHtml(f.a)}</div>
+          <button type="button" class="trust-edit-btn trust-del" onclick="deleteFaq(${i})">Delete question</button>
+        </div>
+      ` : `
+        <details class="faq-item">
+          <summary>${escapeHtml(f.q)}</summary>
+          <div class="faq-a">${formatRichText(f.a)}</div>
+        </details>
+      `).join('');
+      const faqAdd = isEditMode ? `<button type="button" class="trust-edit-btn" onclick="addFaq()">+ Add question</button>` : '';
+
+      el.innerHTML = `
+        <p class="sec-kicker">How it works</p>
+        <h2 class="sec-title">From inquiry to your door</h2>
+        <ol class="trust-steps">${stepsHtml}</ol>
+        ${photosHtml}
+        ${photosBtn}
+        ${(faqHtml || faqAdd) ? `<div class="faq-wrap">${faqHtml}</div>${faqAdd}` : ''}
+      `;
+    }
+
+    function updateTrustStep(i, field, value) {
+      const t = getTrust(true);
+      if (!t.steps[i]) return;
+      t.steps[i][field] = value.trim();
+      markDirty();
+    }
+    function updateTrustFaq(i, field, value) {
+      const t = getTrust(true);
+      if (!t.faq[i]) return;
+      t.faq[i][field] = value.trim();
+      markDirty();
+    }
+    function addFaq() {
+      getTrust(true).faq.push({ q: 'New question', a: 'Answer' });
+      markDirty();
+      renderTrust();
+    }
+    async function deleteFaq(i) {
+      const ok = await customConfirm('Delete question', 'Remove this question from the page?');
+      if (!ok) return;
+      getTrust(true).faq.splice(i, 1);
+      markDirty();
+      renderTrust();
+    }
+
+    function formatSoldDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso + 'T12:00:00');
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    }
+
+    function renderSoldArchive() {
+      const el = document.getElementById('sold-archive');
+      if (!el) return;
+      const items = [];
+      siteData.artists.forEach((a) => {
+        if (selectedCountry !== 'All' && a.countryName !== selectedCountry) return;
+        (a.stock || []).forEach((it) => { if (it.status === 'Sold') items.push({ a, it }); });
+      });
+      if (!items.length) { el.innerHTML = ''; el.hidden = true; return; }
+      el.hidden = false;
+      const cards = items.map(({ a, it }) => {
+        const slide = getItemSlides(it)[0];
+        const when = formatSoldDate(it.soldDate);
+        return `
+          <a href="#artist-${escapeHtml(a.id)}" class="sold-card">
+            <div class="sold-thumb">
+              <img src="${escapeHtml(resolveImageSrc(slide.url))}" alt="" loading="lazy" style="${getFrameStyle(slide)}" onerror="this.style.display='none'" />
+              <span class="sold-tag">Sold${when ? ' · ' + escapeHtml(when) : ''}</span>
+            </div>
+            <p class="sold-title">${escapeHtml(it.title)}</p>
+            <p class="sold-artist">${escapeHtml(a.name)}</p>
+          </a>`;
+      }).join('');
+      el.innerHTML = `
+        <p class="sec-kicker">Sold archive</p>
+        <h2 class="sec-title">Already with collectors</h2>
+        <p class="sold-count">${items.length} piece${items.length === 1 ? '' : 's'} found a new home</p>
+        <div class="sold-strip">${cards}</div>
+      `;
+    }
+
+    function renderDropAlerts() {
+      const el = document.getElementById('drop-alerts');
+      if (!el) return;
+      const next = String(siteData.agency.nextDrop || '').trim();
+      const nextHtml = (next || isEditMode)
+        ? `<p class="drop-next"><span class="drop-next-k">NEXT DROP</span><span class="drop-next-val" data-placeholder="Click to add a date or note" ${editAttrs(`updateAgencyField('nextDrop', readEditableText(this))`)}>${escapeHtml(next)}</span></p>`
+        : '';
+      el.innerHTML = `
+        <div class="drop-band">
+          <div>
+            <h2>Never miss a drop</h2>
+            ${nextHtml}
+          </div>
+          <button type="button" class="drop-btn" onclick="openInquiryModal({ artistName: 'Southern Eclipse Agency', pieceTitle: 'Drop alert request' })">Notify me</button>
+        </div>
+      `;
+    }
+
+    function updateAgencyField(key, value) {
+      siteData.agency[key] = value.trim();
+      markDirty();
+    }
+
+
+    // -----------------------------------------------------------------------
+    // Instagram links: agency (header + footer) and one per artist
+    // -----------------------------------------------------------------------
+    const IG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>';
+
+    function igHandle(raw) {
+      let v = String(raw || '').trim();
+      if (!v) return '';
+      v = v.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^(www\.)?instagram\.com\//i, '');
+      v = v.split(/[?#]/)[0].replace(/\/+$/, '').replace(/^@/, '');
+      return /^[A-Za-z0-9._]+$/.test(v) ? v : '';
+    }
+
+    // Returns a safe URL for the stored value (an Instagram handle/URL, or any other https link)
+    function igUrl(raw) {
+      const v = String(raw || '').trim();
+      if (!v) return '';
+      const h = igHandle(v);
+      if (h) return 'https://instagram.com/' + h;
+      return /^https:\/\//i.test(v) ? v : '';
+    }
+
+    function igLabel(raw) {
+      const h = igHandle(raw);
+      return h ? '@' + h : 'Instagram';
+    }
+
+    function renderArtistInstagram(artist, artistIdx) {
+      const url = igUrl(artist.instagram);
+      if (!url && !isEditMode) return '';
+      const link = url
+        ? `<a class="ig-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(artist.name)} on Instagram">${IG_ICON}<span>${escapeHtml(igLabel(artist.instagram))}</span></a>`
+        : '';
+      const edit = isEditMode
+        ? `<button type="button" class="ig-btn is-edit" onclick="editArtistInstagram(${artistIdx})">${url ? '✎ Edit' : '+ Add Instagram'}</button>`
+        : '';
+      return `<div class="ig-row">${link}${edit}</div>`;
+    }
+
+    function renderAgencyLinks() {
+      const url = igUrl(siteData.agency.instagram);
+      const hdr = document.getElementById('hdr-ig');
+      const ftr = document.getElementById('ftr-ig');
+      const editBtn = isEditMode
+        ? `<button type="button" class="ig-btn is-edit" onclick="editAgencyInstagram()">${url ? '✎ Instagram' : '+ Instagram'}</button>`
+        : '';
+      if (hdr) {
+        hdr.innerHTML = url
+          ? `<a class="ig-btn is-icon" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="Southern Eclipse on Instagram" title="${escapeHtml(igLabel(siteData.agency.instagram))}">${IG_ICON}</a>${isEditMode ? editBtn : ''}`
+          : editBtn;
+      }
+      if (ftr) {
+        ftr.innerHTML = url
+          ? `<a class="ig-btn ig-footer" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${IG_ICON}<span>${escapeHtml(igLabel(siteData.agency.instagram))}</span></a>`
+          : '';
+      }
+    }
+
+    let linkEditorSave = null;
+    function openLinkEditor(title, value, onSave) {
+      document.getElementById('link-editor-title').textContent = title;
+      const input = document.getElementById('link-editor-input');
+      input.value = value || '';
+      linkEditorSave = onSave;
+      document.getElementById('link-editor-modal').classList.remove('hidden');
+      setTimeout(() => input.focus(), 30);
+    }
+    function closeLinkEditor() {
+      document.getElementById('link-editor-modal').classList.add('hidden');
+      linkEditorSave = null;
+    }
+    function saveLinkEditor() {
+      const raw = document.getElementById('link-editor-input').value.trim();
+      if (raw && !igUrl(raw)) {
+        showToast('That does not look like an Instagram username or a valid link', 'error');
+        return;
+      }
+      const cb = linkEditorSave;
+      closeLinkEditor();
+      if (cb) cb(raw);
+    }
+    document.addEventListener('keydown', (e) => {
+      const m = document.getElementById('link-editor-modal');
+      if (!m || m.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLinkEditor();
+      if (e.key === 'Enter') { e.preventDefault(); saveLinkEditor(); }
+    });
+
+    function editAgencyInstagram() {
+      openLinkEditor('Southern Eclipse Instagram', siteData.agency.instagram, (v) => {
+        if (v) siteData.agency.instagram = v; else delete siteData.agency.instagram;
+        markDirty();
+        renderAgencyLinks();
+      });
+    }
+    function editArtistInstagram(artistIdx) {
+      const artist = siteData.artists[artistIdx];
+      openLinkEditor('Instagram · ' + artist.name, artist.instagram, (v) => {
+        if (v) artist.instagram = v; else delete artist.instagram;
+        markDirty();
+        renderArtists();
+      });
+    }
+
+    function notifyArtist(artistIdx) {
+      const artist = siteData.artists[artistIdx];
+      openInquiryModal({ artistName: artist ? artist.name : '', pieceTitle: 'Drop alert request' });
+    }
+
+    // The sold archive depends on stock data, so refresh it whenever the artists re-render
+    const __renderArtistsBase = renderArtists;
+    renderArtists = function () {
+      __renderArtistsBase();
+      renderSoldArchive();
+    };
+
 
     // -----------------------------------------------------------------------
     // Drag-and-Drop ("Drag and Release") Reordering in Visual Edit Mode
@@ -3441,16 +4002,26 @@
       document.getElementById('lb-counter').textContent = `${currentLightboxIndex + 1} / ${lightboxItems.length}`;
       document.getElementById('lb-artist').textContent = item.artistName;
       document.getElementById('lb-title').textContent = item.title;
-      document.getElementById('lb-details').textContent = item.details;
+      document.getElementById('lb-details').innerHTML = formatRichText(item.details);
       document.getElementById('lb-price').textContent = item.price || '';
+
+      const st = document.getElementById('lb-status');
+      if (item.status) {
+        st.hidden = false;
+        st.textContent = item.status;
+        st.className = 'lb-status is-' + String(item.status).toLowerCase();
+      } else {
+        st.hidden = true;
+      }
 
       const inqBtn = document.getElementById('lb-inquire-btn');
       if (item.status === 'Sold') {
         inqBtn.textContent = 'Sold Out';
         inqBtn.disabled = true;
+        inqBtn.onclick = null;
         inqBtn.className = 'px-4 py-2.5 rounded-xl bg-white/10 text-slate-400 text-xs sm:text-sm font-medium cursor-not-allowed';
       } else {
-        inqBtn.textContent = 'Inquire About This Piece';
+        inqBtn.textContent = item.status === 'Reserved' ? 'Inquire Backup' : 'Inquire About This Piece';
         inqBtn.disabled = false;
         inqBtn.className = 'px-4 py-2.5 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs sm:text-sm font-medium transition';
         inqBtn.onclick = () => {
@@ -3556,6 +4127,23 @@
       );
     }
 
+    function buildScryfallCacheEntry(match, card) {
+      const face0 = (match.card_faces && match.card_faces[0]) || {};
+      const face1 = (match.card_faces && match.card_faces[1]) || null;
+      return {
+        imageUrl: extractScryfallImage(match),
+        imageLarge: (match.image_uris && match.image_uris.large) || (face0.image_uris && face0.image_uris.large) || '',
+        backUrl: (face1 && face1.image_uris && face1.image_uris.normal) || '',
+        set: (match.set || card.set || '').toLowerCase(),
+        collectorNumber: match.collector_number || card.collectorNumber || '',
+        setName: match.set_name || '',
+        rarity: match.rarity || '',
+        typeLine: match.type_line || face0.type_line || '',
+        colors: match.colors || face0.colors || [],
+        artist: match.artist || face0.artist || ''
+      };
+    }
+
     async function postScryfallCollectionBatch(identifiers) {
       const res = await fetch('https://api.scryfall.com/cards/collection', {
         method: 'POST',
@@ -3595,11 +4183,7 @@
             );
             const imgUri = match ? extractScryfallImage(match) : '';
             if (imgUri) {
-              scryfallCache[getCardCacheKey(card)] = {
-                imageUrl: imgUri,
-                set: (match.set || card.set).toLowerCase(),
-                collectorNumber: match.collector_number || card.collectorNumber
-              };
+              scryfallCache[getCardCacheKey(card)] = buildScryfallCacheEntry(match, card);
             } else {
               pass2Candidates.push(card);
             }
@@ -3626,11 +4210,7 @@
             });
             const imgUri = match ? extractScryfallImage(match) : '';
             if (imgUri) {
-              scryfallCache[getCardCacheKey(card)] = {
-                imageUrl: imgUri,
-                set: (match.set || card.set).toLowerCase(),
-                collectorNumber: match.collector_number || card.collectorNumber
-              };
+              scryfallCache[getCardCacheKey(card)] = buildScryfallCacheEntry(match, card);
             } else {
               pass3Candidates.push(card);
             }
@@ -3656,11 +4236,7 @@
             });
             const imgUri = match ? extractScryfallImage(match) : '';
             if (imgUri) {
-              scryfallCache[getCardCacheKey(card)] = {
-                imageUrl: imgUri,
-                set: (match.set || card.set || '').toLowerCase(),
-                collectorNumber: match.collector_number || card.collectorNumber || ''
-              };
+              scryfallCache[getCardCacheKey(card)] = buildScryfallCacheEntry(match, card);
             }
           });
         } catch (_) {
@@ -3682,7 +4258,10 @@
         artistName: artist.name,
         cardTitle: item.title,
         config: mx,
-        parsedCards
+        parsedCards,
+        filtered: [],
+        selectedLine: null,
+        flipped: false
       };
 
       const isGallery = mx.mode === 'gallery';
@@ -3710,7 +4289,36 @@
     function closeMoxfieldModal() {
       document.getElementById('moxfield-popup-modal').classList.add('hidden');
       document.body.style.overflow = '';
+      closeMoxfieldViewer();
       activeMoxfieldView = null;
+    }
+
+    // -----------------------------------------------------------------------
+    // Card display helpers (shared by the grid tiles and the detail viewer)
+    // -----------------------------------------------------------------------
+    function getCardDisplay(card) {
+      const cached = scryfallCache[getCardCacheKey(card)] || null;
+      const fallback = getScryfallFallbackUrl(card);
+      const displaySet = (card.set || cached?.set || '').toUpperCase();
+      const displayCn = card.collectorNumber || cached?.collectorNumber || '';
+      const finishLabel = card.etched ? 'Etched Foil AP' : card.foil ? 'Foil AP' : 'Non-Foil AP';
+      return {
+        cached,
+        imgSrc: cached?.imageUrl || fallback,
+        bigSrc: cached?.imageLarge || cached?.imageUrl || fallback.replace('version=normal', 'version=large'),
+        displaySet,
+        displayCn,
+        editionBadge: displaySet ? `${displaySet}${displayCn ? ' · #' + displayCn : ''}` : 'STANDARD',
+        finishLabel,
+        selectionMeta: `${finishLabel}${displaySet ? ' · ' + displaySet + (displayCn ? ' #' + displayCn : '') : ''}`
+      };
+    }
+
+    const MX_COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
+    const MX_MAIN_TYPES = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Instant', 'Kindred', 'Land', 'Planeswalker', 'Sorcery'];
+
+    function mxPlaceholder(name) {
+      return `https://placehold.co/488x680/DCE2E8/4A5564?text=${encodeURIComponent(name)}`;
     }
 
     function renderMoxfieldCards() {
@@ -3718,7 +4326,6 @@
       const grid = document.getElementById('mx-cards-grid');
       const query = document.getElementById('mx-search-input').value.trim().toLowerCase();
       const foilOnly = document.getElementById('mx-foil-only').checked;
-      const isGallery = activeMoxfieldView.config.mode === 'gallery';
 
       const filtered = activeMoxfieldView.parsedCards.filter((c) => {
         if (foilOnly && !c.foil && !c.etched) return false;
@@ -3730,32 +4337,33 @@
         return true;
       });
 
+      activeMoxfieldView.filtered = filtered;
+      if (!filtered.some((c) => c.lineIndex === activeMoxfieldView.selectedLine)) {
+        activeMoxfieldView.selectedLine = filtered.length ? filtered[0].lineIndex : null;
+        activeMoxfieldView.flipped = false;
+      }
+
       document.getElementById('mx-view-count').textContent = `${filtered.length} card${filtered.length === 1 ? '' : 's'}`;
 
       if (filtered.length === 0) {
         grid.innerHTML = `<div class="col-span-full py-12 text-center text-sm text-[#4A5564]">No cards match your filter.</div>`;
+        renderMoxfieldViewer();
         return;
       }
 
       grid.innerHTML = filtered.map((card) => {
-        const cached = scryfallCache[getCardCacheKey(card)];
-        const imgSrc = cached?.imageUrl || getScryfallFallbackUrl(card);
-        const displaySet = (card.set || cached?.set || '').toUpperCase();
-        const displayCn = card.collectorNumber || cached?.collectorNumber || '';
-        const editionBadge = displaySet
-          ? `${displaySet}${displayCn ? ' · #' + displayCn : ''}`
-          : 'STANDARD';
-        const finishLabel = card.etched ? 'Etched Foil AP' : card.foil ? 'Foil AP' : 'Non-Foil AP';
-        const selectionMeta = `${finishLabel}${displaySet ? ' · ' + displaySet + (displayCn ? ' #' + displayCn : '') : ''}`;
-
+        const d = getCardDisplay(card);
+        const isSel = card.lineIndex === activeMoxfieldView.selectedLine;
         return `
-          <div class="bg-white border border-[#DCE2E8] rounded-xl overflow-hidden flex flex-col justify-between shadow-2xs">
+          <div class="mx-tile ${isSel ? 'is-selected' : ''}" role="button" tabindex="0" data-line="${card.lineIndex}"
+            onclick="selectMoxfieldTile(${card.lineIndex}, true)"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMoxfieldTile(${card.lineIndex}, true)}">
             <div class="relative aspect-[5/7] bg-[#E6ECF2]">
-              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(card.name)}" loading="lazy"
-                onerror="this.src='https://placehold.co/488x680/DCE2E8/4A5564?text=${encodeURIComponent(card.name)}'"
+              <img src="${escapeHtml(d.imgSrc)}" alt="${escapeHtml(card.name)}" loading="lazy"
+                onerror="this.onerror=null;this.src='${mxPlaceholder(card.name)}'"
                 class="w-full h-full object-contain" />
               <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#11161C]/80 text-white font-mono text-[10px] font-medium backdrop-blur-xs">
-                ${escapeHtml(editionBadge)}
+                ${escapeHtml(d.editionBadge)}
               </span>
               ${card.etched
                 ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-purple-300/95 text-[#11161C] font-mono text-[10px] font-bold shadow-xs">ETCHED</span>`
@@ -3764,28 +4372,135 @@
                   : ''
               }
               ${isEditMode ? `
-                <button type="button" onclick="openEditionPicker(${card.lineIndex})"
+                <button type="button" onclick="event.stopPropagation();openEditionPicker(${card.lineIndex})"
                   class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-[#11161C]/90 hover:bg-[#2E5A78] text-white font-mono text-[11px] font-medium shadow-md transition">
                   ↻ Edition
                 </button>
               ` : ''}
             </div>
-            <div class="p-3 flex flex-col gap-2">
-              <div>
-                <h4 class="font-semibold text-xs sm:text-sm text-[#11161C] leading-snug line-clamp-2">${escapeHtml(card.name)}</h4>
-                <p class="font-mono text-[11px] text-[#4A5564] mt-0.5">${escapeHtml(selectionMeta)}</p>
-              </div>
-              ${isGallery ? '' : `
-                <button type="button" onclick="selectMoxfieldCard('${escapeHtml(card.name).replace(/'/g, "\\'")}', '${escapeHtml(selectionMeta).replace(/'/g, "\\'")}')"
-                  class="w-full py-2 px-3 rounded-lg bg-[#1B5E48] hover:bg-[#144737] text-white text-xs font-medium transition">
-                  Select this AP
-                </button>
-              `}
+            <div class="px-2.5 py-2">
+              <h4 class="mx-tile-name">${escapeHtml(card.name)}</h4>
             </div>
           </div>
         `;
       }).join('');
+
+      renderMoxfieldViewer();
     }
+
+    // -----------------------------------------------------------------------
+    // Detail viewer (large card, prev/next, details, select)
+    // -----------------------------------------------------------------------
+    function getActiveViewerCard() {
+      const v = activeMoxfieldView;
+      if (!v || !v.filtered) return null;
+      return v.filtered.find((c) => c.lineIndex === v.selectedLine) || null;
+    }
+
+    function renderMoxfieldViewer() {
+      const el = document.getElementById('mx-viewer');
+      const v = activeMoxfieldView;
+      if (!el || !v) return;
+
+      const card = getActiveViewerCard();
+      if (!card) {
+        el.innerHTML = `<div class="p-8 text-center text-sm text-[#4A5564]">Select a card to see it in detail.</div>`;
+        return;
+      }
+
+      const d = getCardDisplay(card);
+      const c = d.cached || {};
+      const total = v.filtered.length;
+      const pos = v.filtered.indexOf(card) + 1;
+      const showBack = v.flipped && c.backUrl;
+      const imgSrc = showBack ? c.backUrl : d.bigSrc;
+      const isGallery = v.config.mode === 'gallery';
+
+      const meta = [c.setName, d.editionBadge !== 'STANDARD' ? d.editionBadge : '', c.rarity].filter(Boolean).join(' · ');
+      const colorChips = (c.colors && c.colors.length ? c.colors.map((k) => MX_COLOR_NAMES[k]).filter(Boolean) : (c.typeLine ? ['Colorless'] : []));
+      const typeChips = c.typeLine
+        ? MX_MAIN_TYPES.filter((t) => c.typeLine.split('—')[0].split('//')[0].includes(t))
+        : [];
+      const finishChip = card.etched ? 'Etched foil' : card.foil ? 'Foil' : 'Non-foil';
+      const chips = [finishChip, ...colorChips, ...typeChips].map((t) => `<span class="mx-v-chip">${escapeHtml(t)}</span>`).join('');
+      const credit = `Card image via Scryfall${c.artist ? ' · Illustration: ' + escapeHtml(c.artist) : ''} · © Wizards of the Coast`;
+
+      el.innerHTML = `
+        <button type="button" class="mx-v-back" onclick="closeMoxfieldViewer()">← All cards</button>
+        <div class="mx-v-stage">
+          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(card.name)}"
+            onerror="this.onerror=null;this.src='${mxPlaceholder(card.name)}'" />
+        </div>
+        <div class="mx-v-nav">
+          <button type="button" class="mx-v-btn" onclick="stepMoxfieldViewer(-1)" aria-label="Previous card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="square" d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <span class="mx-v-count">${pos} / ${total}</span>
+          <button type="button" class="mx-v-btn" onclick="stepMoxfieldViewer(1)" aria-label="Next card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="square" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="mx-v-info">
+          <h4 class="mx-v-name">${escapeHtml(card.name)}</h4>
+          ${meta ? `<p class="mx-v-meta">${escapeHtml(meta)}</p>` : ''}
+          ${c.typeLine ? `<p class="mx-v-type">${escapeHtml(c.typeLine)}</p>` : ''}
+          <div class="mx-v-chips">${chips}</div>
+          <div class="mx-v-actions">
+            ${isGallery ? '' : `<button type="button" class="mx-v-select" onclick="selectViewerCard()">Select this AP</button>`}
+            ${c.backUrl ? `<button type="button" class="mx-v-secondary" onclick="flipMoxfieldCard()">${showBack ? 'Show front' : 'Flip card'}</button>` : ''}
+            ${isEditMode ? `<button type="button" class="mx-v-secondary" onclick="openEditionPicker(${card.lineIndex})">↻ Edition</button>` : ''}
+          </div>
+          <p class="mx-v-credit">${credit}</p>
+        </div>
+      `;
+    }
+
+    function selectMoxfieldTile(lineIndex, openOnMobile) {
+      const v = activeMoxfieldView;
+      if (!v) return;
+      v.selectedLine = lineIndex;
+      v.flipped = false;
+      document.querySelectorAll('#mx-cards-grid .mx-tile').forEach((el) => {
+        el.classList.toggle('is-selected', Number(el.dataset.line) === lineIndex);
+      });
+      renderMoxfieldViewer();
+      if (openOnMobile) document.getElementById('mx-viewer').classList.add('is-open');
+    }
+
+    function stepMoxfieldViewer(delta) {
+      const v = activeMoxfieldView;
+      if (!v || !v.filtered || !v.filtered.length) return;
+      const cur = v.filtered.findIndex((c) => c.lineIndex === v.selectedLine);
+      const next = v.filtered[(cur + delta + v.filtered.length) % v.filtered.length];
+      selectMoxfieldTile(next.lineIndex, false);
+      const tile = document.querySelector(`#mx-cards-grid .mx-tile[data-line="${next.lineIndex}"]`);
+      if (tile) tile.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    function flipMoxfieldCard() {
+      if (!activeMoxfieldView) return;
+      activeMoxfieldView.flipped = !activeMoxfieldView.flipped;
+      renderMoxfieldViewer();
+    }
+
+    function closeMoxfieldViewer() {
+      const el = document.getElementById('mx-viewer');
+      if (el) el.classList.remove('is-open');
+    }
+
+    function selectViewerCard() {
+      const card = getActiveViewerCard();
+      if (!card) return;
+      selectMoxfieldCard(card.name, getCardDisplay(card).selectionMeta);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('moxfield-popup-modal');
+      if (!activeMoxfieldView || !modal || modal.classList.contains('hidden')) return;
+      if (e.target && e.target.matches && e.target.matches('input, textarea')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); stepMoxfieldViewer(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepMoxfieldViewer(-1); }
+    });
 
     function selectMoxfieldCard(cardName, finishInfo) {
       if (!activeMoxfieldView) return;
@@ -4096,6 +4811,16 @@
       closeEditionPicker();
       renderMoxfieldCards();
       showToast(`Edition updated to ${newSetUpper} #${newCn} (click Publish Changes to save)`);
+
+      // Fill in the viewer details (set name, type, rarity, artist) for the new printing in the background
+      fetch(`https://api.scryfall.com/cards/${encodeURIComponent(newSetUpper.toLowerCase())}/${encodeURIComponent(newCn)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((m) => {
+          if (!m) return;
+          scryfallCache[newKey] = buildScryfallCacheEntry(m, { set: newSetUpper.toLowerCase(), collectorNumber: newCn });
+          if (activeMoxfieldView) renderMoxfieldViewer();
+        })
+        .catch(() => {});
     }
 
     function openInquiryModal({ artistName = '', pieceTitle = '' } = {}) {
@@ -4169,7 +4894,13 @@
     }
 
     function setStockStatus(artistIdx, itemIdx, newStatus) {
-      siteData.artists[artistIdx].stock[itemIdx].status = newStatus;
+      const stockItem = siteData.artists[artistIdx].stock[itemIdx];
+      stockItem.status = newStatus;
+      if (newStatus === 'Sold') {
+        if (!stockItem.soldDate) { const d = new Date(); stockItem.soldDate = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+      } else {
+        delete stockItem.soldDate;
+      }
       markDirty();
       renderArtists();
     }
@@ -4309,13 +5040,22 @@
       const framingBox = document.getElementById('img-ed-framing-controls');
 
       const isBanner = mode === 'banner';
+      const isShipping = mode === 'shipping';
       document.getElementById('img-ed-preview-box').style.aspectRatio = isBanner ? '21 / 9' : '';
-      document.getElementById('img-ed-title').textContent = isBanner ? 'Cover Banner Photos & Framing' : 'Card Photos & Framing';
+      document.getElementById('img-ed-title').textContent = isBanner ? 'Cover Banner Photos & Framing' : isShipping ? 'Packaging Photos & Framing' : 'Card Photos & Framing';
 
       if (isBanner) {
         editorSlides = window.getCoverSlides().map((s) => ({ url: s.url, fit: s.fit, posX: s.posX, posY: s.posY, zoom: s.zoom }));
         if (!editorSlides.length) {
           editorSlides = [{ url: 'https://placehold.co/2400x900/DCE2E8/4A5564?text=New+Banner+Image', fit: 'cover', posX: 50, posY: 50, zoom: 100 }];
+        }
+        editorActiveSlideIdx = 0;
+        carouselBar.classList.remove('hidden');
+        framingBox.classList.remove('hidden');
+      } else if (isShipping) {
+        editorSlides = getShippingSlides().map((p) => ({ ...p }));
+        if (!editorSlides.length) {
+          editorSlides = [{ url: 'https://placehold.co/800x600/DCE2E8/4A5564?text=Packaging+Photo', fit: 'cover', posX: 50, posY: 50, zoom: 100 }];
         }
         editorActiveSlideIdx = 0;
         carouselBar.classList.remove('hidden');
@@ -4498,7 +5238,7 @@
           const webpDataUrl = canvas.toDataURL('image/webp', 0.86);
           const rawBase64 = webpDataUrl.split(',')[1];
 
-          const artistSlug = activeImageTarget.mode === 'banner' ? 'banner' : slugify(siteData.artists[activeImageTarget.artistIdx].id);
+          const artistSlug = activeImageTarget.mode === 'banner' ? 'banner' : activeImageTarget.mode === 'shipping' ? 'shipping' : slugify(siteData.artists[activeImageTarget.artistIdx].id);
           const baseName = slugify(file.name.replace(/\.[^.]+$/, ''));
           const targetPath = `images/${artistSlug}-${baseName}-${Date.now()}.webp`;
 
@@ -4530,6 +5270,18 @@
           previewUrl: up.previewUrl
         };
       });
+
+      if (activeImageTarget.mode === 'shipping') {
+        siteData.agency.shippingPhotos = editorSlides
+          .filter((sl) => sl.url && !/placehold\.co/i.test(sl.url))
+          .slice(0, 4)
+          .map((sl) => ({ url: sl.url, fit: sl.fit === 'contain' ? 'contain' : 'cover', posX: sl.posX, posY: sl.posY, zoom: sl.zoom }));
+        markDirty();
+        closeImageEditorModal();
+        renderTrust();
+        showToast('Packaging photos updated (click Publish Changes to save to GitHub)');
+        return;
+      }
 
       if (activeImageTarget.mode === 'banner') {
         siteData.agency.banners = editorSlides
