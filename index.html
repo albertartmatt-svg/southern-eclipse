@@ -531,7 +531,44 @@
     .ig-btn.is-edit:hover { background: var(--accent-glacial); color: #fff; }
     .ig-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
     .ig-footer { color: #4A5564; border-color: var(--border-hairline); }
-  </style>
+  
+    /* ===== Sold carousel / About / editable footer ===== */
+    [data-placeholder]:empty::before { content: attr(data-placeholder); color: #8A95A5; }
+    #hdr-ig, #ftr-ig { display: inline-flex; align-items: center; gap: .4rem; }
+    .sold-carousel { position: relative; }
+    .sold-carousel .sold-strip { scrollbar-width: thin; scroll-behavior: smooth; }
+    .sold-nav { position: absolute; top: calc(50% - 2rem); z-index: 3; width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+      background: #fff; border: 1px solid var(--border-hairline); color: var(--ink-primary); font-family: var(--font-accent); font-size: 1rem; cursor: pointer; border-radius: 2px; }
+    .sold-nav:hover { background: var(--ink-primary); color: #fff; }
+    .sold-nav[disabled] { opacity: 0; pointer-events: none; }
+    .sold-nav.prev { left: -.5rem; } .sold-nav.next { right: -.5rem; }
+    .sold-thumb.is-click { cursor: zoom-in; }
+    .sold-card.is-edit .sold-title { display: block; -webkit-line-clamp: unset; min-height: 1.3em; }
+    .sold-card.is-edit .sold-artist { min-height: 1.2em; }
+    .sold-ctrl { position: absolute; top: .35rem; right: .35rem; display: flex; gap: .25rem; z-index: 2; }
+    .sold-ctrl button { width: 1.6rem; height: 1.6rem; background: #fff; border: 1px solid var(--border-hairline); font-size: .8rem; cursor: pointer; border-radius: 2px; }
+    .sold-ctrl button:hover { background: var(--ink-primary); color: #fff; }
+    .sold-date-input { margin-top: .3rem; width: 100%; font-family: var(--font-accent); font-size: .72rem; border: 1px dashed var(--accent-glacial); padding: .15rem .3rem; background: #fff; }
+    .sold-tools { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: .5rem; }
+    .sold-tools label { font-family: var(--font-accent); font-size: .78rem; color: #4A5564; display: inline-flex; gap: .4rem; align-items: center; }
+    .sold-empty { margin-top: 1rem; font-size: .85rem; color: #4A5564; }
+    .about-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; margin-top: 1.5rem; align-items: start; }
+    @media (min-width: 768px) { .about-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 3rem; } }
+    .about-text { font-size: 1rem; line-height: 1.7; color: #2B3440; max-width: 38rem; }
+    .about-card { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1.1rem; padding: 1.1rem; border: 1px solid var(--border-hairline); background: #fff; border-radius: 2px; box-shadow: 4px 4px 0 var(--border-hairline); }
+    @media (max-width: 420px) { .about-card { grid-template-columns: minmax(0, 1fr); } .about-photo { max-width: 9rem; } }
+    .about-photo { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #E6ECF2; border: 1px solid var(--border-hairline); display: flex; align-items: center; justify-content: center; }
+    .about-photo img { width: 100%; height: 100%; }
+    .about-photo .mono { font-family: var(--font-accent); font-size: 2rem; color: var(--accent-glacial); letter-spacing: .04em; }
+    .about-name { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: -0.03em; color: var(--ink-primary); }
+    .about-role { font-family: var(--font-accent); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-glacial); margin-top: .2rem; }
+    .about-bio { font-size: .85rem; line-height: 1.55; color: #2B3440; margin-top: .6rem; }
+    .about-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; }
+    .about-contact { padding: .35rem .8rem; font-family: var(--font-accent); font-size: .8rem; background: var(--ink-primary); color: #fff; border-radius: 2px; border: 1px solid var(--ink-primary); cursor: pointer; }
+    .about-contact:hover { background: var(--accent-glacial); border-color: var(--accent-glacial); }
+    #site-footer { position: relative; }
+    #site-footer::before { content: ''; position: absolute; top: -1px; left: 0; width: 4.5rem; height: 3px; background: var(--ink-primary); }
+</style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#2E5A78] selection:text-white">
 
@@ -2228,22 +2265,24 @@
        ===================================================================== -->
   <div class="after-wrap">
     <section id="sold-archive" hidden aria-label="Sold archive"></section>
+    <section id="about-section" class="about" aria-label="About southern eclipse"></section>
     <section id="trust-section" class="trust" aria-label="How it works"></section>
     <section id="drop-alerts" aria-label="Drop alerts"></section>
   </div>
+  <input type="file" id="sold-file-input" accept="image/*" multiple class="hidden" />
 
   <!-- =====================================================================
        FOOTER
        ===================================================================== -->
-  <footer class="bg-[#FAFBFD] border-t border-[#DCE2E8] mt-12">
+  <footer id="site-footer" class="bg-[#FAFBFD] border-t border-[#DCE2E8] mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
       <div class="space-y-1">
-        <p class="font-display-lower font-semibold text-base text-[#11161C]">southern eclipse</p>
-        <p class="text-xs text-[#4A5564]">Representing South American illustrators for Artist Proofs, original card art &amp; private commissions.</p>
+        <p id="footer-brand" class="font-display-lower font-semibold text-base text-[#11161C]">southern eclipse</p>
+        <p id="footer-tagline" class="text-xs text-[#4A5564]">Representing South American illustrators for Artist Proofs, original card art &amp; private commissions.</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
-        <span class="font-mono text-xs text-[#4A5564]">Worldwide Tracked Shipping · WISE / PayPal / Wire</span>
+        <span id="footer-shipping" class="font-mono text-xs text-[#4A5564]">Worldwide Tracked Shipping · WISE / PayPal / Wire</span>
         <span id="ftr-ig"></span>
         <button type="button" onclick="openInquiryModal({ artistName: 'Southern Eclipse Agency', pieceTitle: 'Agency & Shipping Question' })"
           class="px-4 py-2 rounded-xl bg-[#11161C] hover:bg-[#2E5A78] text-white text-xs font-medium transition">
@@ -3566,6 +3605,8 @@
       renderArtists();
       renderTrust();
       renderDropAlerts();
+      renderAbout();
+      renderFooter();
       renderAgencyLinks();
     }
 
@@ -3704,34 +3745,287 @@
       return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
     }
 
+    // ---- Sold archive (carousel; manual photos + optional auto items) ----
+    const SOLD_DEFAULTS = { kicker: 'Sold archive', title: 'Already with collectors', subtitle: null, includeAuto: true, items: [] };
+
+    function getSold(forEdit) {
+      const ag = siteData.agency;
+      if (!ag.sold) {
+        if (!forEdit) return SOLD_DEFAULTS;
+        ag.sold = JSON.parse(JSON.stringify(SOLD_DEFAULTS));
+      }
+      const s = ag.sold;
+      if (s.kicker === undefined) s.kicker = SOLD_DEFAULTS.kicker;
+      if (s.title === undefined) s.title = SOLD_DEFAULTS.title;
+      if (s.subtitle === undefined) s.subtitle = null;
+      if (s.includeAuto === undefined) s.includeAuto = true;
+      if (!Array.isArray(s.items)) s.items = [];
+      return s;
+    }
+
+    function prepareWebpUpload(file, prefix, maxDim) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/webp', 0.86);
+            const base = slugify(String(file.name || 'photo').replace(/\.[^.]+$/, ''));
+            const path = `images/${prefix}-${base}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.webp`;
+            resolve({ path, base64: dataUrl.split(',')[1], previewUrl: dataUrl });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateSoldMeta(field, value) {
+      getSold(true)[field] = value;
+      markDirty();
+    }
+    function updateSoldItem(i, field, value) {
+      const it = getSold(true).items[i];
+      if (!it) return;
+      it[field] = value;
+      markDirty();
+      if (field === 'date') renderSoldArchive();
+    }
+    function moveSoldItem(i, dir) {
+      const arr = getSold(true).items;
+      const j = i + dir;
+      if (j < 0 || j >= arr.length) return;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      markDirty();
+      renderSoldArchive();
+    }
+    async function deleteSoldItem(i) {
+      const ok = await customConfirm('Remove photo', 'Remove this piece from the sold archive?');
+      if (!ok) return;
+      const [gone] = getSold(true).items.splice(i, 1);
+      if (gone && gone.url) delete pendingUploads[gone.url];
+      markDirty();
+      renderSoldArchive();
+    }
+    function toggleSoldAuto(v) {
+      getSold(true).includeAuto = !!v;
+      markDirty();
+      renderSoldArchive();
+    }
+    async function addSoldFiles(files) {
+      const list = Array.from(files || []).filter((f) => /^image\//.test(f.type));
+      if (!list.length) return;
+      const s = getSold(true);
+      let n = 0;
+      for (const f of list) {
+        try {
+          const up = await prepareWebpUpload(f, 'sold', 1400);
+          pendingUploads[up.path] = { base64: up.base64, previewUrl: up.previewUrl };
+          s.items.push({ id: 'sold-' + Date.now() + '-' + n, url: up.path, title: '', artist: '', date: '' });
+          n++;
+        } catch (e) { /* skip unreadable file */ }
+      }
+      if (n) {
+        markDirty();
+        renderSoldArchive();
+        showToast(`${n} sold photo${n === 1 ? '' : 's'} added (click Publish Changes to save to GitHub)`);
+        const strip = document.getElementById('sold-strip');
+        if (strip) strip.scrollLeft = strip.scrollWidth;
+      }
+    }
+    document.getElementById('sold-file-input').addEventListener('change', (e) => {
+      addSoldFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    function scrollSold(dir) {
+      const strip = document.getElementById('sold-strip');
+      if (strip) strip.scrollBy({ left: dir * strip.clientWidth * 0.8, behavior: 'smooth' });
+    }
+    function updateSoldNav() {
+      const strip = document.getElementById('sold-strip');
+      const prev = document.getElementById('sold-prev');
+      const next = document.getElementById('sold-next');
+      if (!strip || !prev || !next) return;
+      prev.disabled = strip.scrollLeft <= 2;
+      next.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+    }
+
     function renderSoldArchive() {
       const el = document.getElementById('sold-archive');
       if (!el) return;
-      const items = [];
-      siteData.artists.forEach((a) => {
-        if (selectedCountry !== 'All' && a.countryName !== selectedCountry) return;
-        (a.stock || []).forEach((it) => { if (it.status === 'Sold') items.push({ a, it }); });
+      const s = getSold(isEditMode);
+      lightboxItems = lightboxItems.filter((x) => !x._sold);
+
+      const entries = [];
+      (s.items || []).forEach((it, i) => {
+        if (!it || !it.url) return;
+        entries.push({ manual: true, idx: i, url: it.url, title: it.title || '', artist: it.artist || '', date: it.date || '', fit: 'cover', style: '' });
       });
-      if (!items.length) { el.innerHTML = ''; el.hidden = true; return; }
+      if (s.includeAuto !== false) {
+        siteData.artists.forEach((a) => {
+          if (selectedCountry !== 'All' && a.countryName !== selectedCountry) return;
+          (a.stock || []).forEach((it) => {
+            if (it.status !== 'Sold') return;
+            const slide = getItemSlides(it)[0];
+            entries.push({ manual: false, url: slide.url, title: it.title, artist: a.name, date: it.soldDate || '', style: getFrameStyle(slide) });
+          });
+        });
+      }
+
+      if (!entries.length && !isEditMode) { el.innerHTML = ''; el.hidden = true; return; }
       el.hidden = false;
-      const cards = items.map(({ a, it }) => {
-        const slide = getItemSlides(it)[0];
-        const when = formatSoldDate(it.soldDate);
-        return `
-          <a href="#artist-${escapeHtml(a.id)}" class="sold-card">
-            <div class="sold-thumb">
-              <img src="${escapeHtml(resolveImageSrc(slide.url))}" alt="" loading="lazy" style="${getFrameStyle(slide)}" onerror="this.style.display='none'" />
+
+      const cards = entries.map((e) => {
+        const when = formatSoldDate(e.date);
+        const lbIndex = lightboxItems.length;
+        lightboxItems.push({ _sold: true, image: resolveImageSrc(e.url), title: e.title || 'Sold piece', category: 'Sold archive', artistName: e.artist || '', details: when ? 'Sold ' + when : '', price: '', status: 'Sold' });
+        const thumb = `
+            <div class="sold-thumb${isEditMode ? '' : ' is-click'}" ${isEditMode ? '' : `onclick="openLightbox(${lbIndex})"`}>
+              <img src="${escapeHtml(resolveImageSrc(e.url))}" alt="${escapeHtml(e.title)}" loading="lazy" style="${e.style || ''}" onerror="this.style.display='none'" />
               <span class="sold-tag">Sold${when ? ' · ' + escapeHtml(when) : ''}</span>
-            </div>
-            <p class="sold-title">${escapeHtml(it.title)}</p>
-            <p class="sold-artist">${escapeHtml(a.name)}</p>
-          </a>`;
+              ${isEditMode && e.manual ? `<div class="sold-ctrl"><button type="button" title="Move left" onclick="moveSoldItem(${e.idx}, -1)">←</button><button type="button" title="Move right" onclick="moveSoldItem(${e.idx}, 1)">→</button><button type="button" title="Remove" onclick="deleteSoldItem(${e.idx})">✕</button></div>` : ''}
+            </div>`;
+        if (isEditMode && e.manual) {
+          return `
+          <div class="sold-card is-edit">${thumb}
+            <p class="sold-title" data-placeholder="Title" ${editAttrs(`updateSoldItem(${e.idx}, 'title', readEditableText(this))`)}>${escapeHtml(e.title)}</p>
+            <p class="sold-artist" data-placeholder="Artist" ${editAttrs(`updateSoldItem(${e.idx}, 'artist', readEditableText(this))`)}>${escapeHtml(e.artist)}</p>
+            <input type="date" class="sold-date-input" value="${escapeHtml(e.date)}" onchange="updateSoldItem(${e.idx}, 'date', this.value)" />
+          </div>`;
+        }
+        return `
+          <div class="sold-card">${thumb}
+            ${e.title ? `<p class="sold-title">${escapeHtml(e.title)}</p>` : ''}
+            ${e.artist ? `<p class="sold-artist">${escapeHtml(e.artist)}${isEditMode ? ' · auto' : ''}</p>` : ''}
+          </div>`;
       }).join('');
+
+      const n = entries.length;
+      const autoSub = `${n} piece${n === 1 ? '' : 's'} found a new home`;
+      const sub = s.subtitle === null || s.subtitle === undefined ? autoSub : s.subtitle;
+      const tools = isEditMode ? `
+        <div class="sold-tools">
+          <button type="button" class="trust-edit-btn" style="margin-top:0" onclick="document.getElementById('sold-file-input').click()">+ Upload sold photos</button>
+          <label><input type="checkbox" ${s.includeAuto !== false ? 'checked' : ''} onchange="toggleSoldAuto(this.checked)" /> Also show pieces marked “Sold” in artist stock</label>
+        </div>` : '';
+
       el.innerHTML = `
-        <p class="sec-kicker">Sold archive</p>
-        <h2 class="sec-title">Already with collectors</h2>
-        <p class="sold-count">${items.length} piece${items.length === 1 ? '' : 's'} found a new home</p>
-        <div class="sold-strip">${cards}</div>
+        <p class="sec-kicker" data-placeholder="Kicker" ${editAttrs(`updateSoldMeta('kicker', readEditableText(this))`)}>${escapeHtml(s.kicker)}</p>
+        <h2 class="sec-title" data-placeholder="Title" ${editAttrs(`updateSoldMeta('title', readEditableText(this))`)}>${escapeHtml(s.title)}</h2>
+        ${(sub || isEditMode) ? `<p class="sold-count" data-placeholder="Subtitle" ${editAttrs(`updateSoldMeta('subtitle', readEditableText(this))`)}>${escapeHtml(sub)}</p>` : ''}
+        ${tools}
+        ${n ? `<div class="sold-carousel">
+          <button type="button" class="sold-nav prev" id="sold-prev" aria-label="Previous" onclick="scrollSold(-1)">←</button>
+          <div class="sold-strip" id="sold-strip">${cards}</div>
+          <button type="button" class="sold-nav next" id="sold-next" aria-label="Next" onclick="scrollSold(1)">→</button>
+        </div>` : `<p class="sold-empty">No sold pieces yet. Use “Upload sold photos” to add some.</p>`}
+      `;
+      const strip = document.getElementById('sold-strip');
+      if (strip) {
+        strip.addEventListener('scroll', updateSoldNav, { passive: true });
+        requestAnimationFrame(updateSoldNav);
+      }
+    }
+
+    // ---- Footer (editable) ----
+    const FOOTER_DEFAULTS = {
+      brand: 'southern eclipse',
+      tagline: 'Representing South American illustrators for Artist Proofs, original card art & private commissions.',
+      shipping: 'Worldwide Tracked Shipping · WISE / PayPal / Wire'
+    };
+    function getFooter(forEdit) {
+      const ag = siteData.agency;
+      if (!ag.footer) {
+        if (!forEdit) return FOOTER_DEFAULTS;
+        ag.footer = JSON.parse(JSON.stringify(FOOTER_DEFAULTS));
+      }
+      Object.keys(FOOTER_DEFAULTS).forEach((k) => { if (ag.footer[k] === undefined) ag.footer[k] = FOOTER_DEFAULTS[k]; });
+      return ag.footer;
+    }
+    function renderFooter() {
+      const f = getFooter(isEditMode);
+      [['footer-brand', 'brand'], ['footer-tagline', 'tagline'], ['footer-shipping', 'shipping']].forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = f[key];
+        el.setAttribute('data-placeholder', key);
+        if (isEditMode) {
+          el.contentEditable = 'true';
+          el.setAttribute('data-editable', 'true');
+          el.oninput = () => { getFooter(true)[key] = readEditableText(el); markDirty(); };
+        } else {
+          el.removeAttribute('contenteditable');
+          el.removeAttribute('data-editable');
+          el.oninput = null;
+        }
+      });
+    }
+
+    // ---- About (concept + personal card) ----
+    const ABOUT_DEFAULTS = {
+      kicker: 'About',
+      title: 'Behind southern eclipse',
+      text: 'southern eclipse is a small agency that brings South American illustrators closer to collectors around the world: artist proofs, original card works and private commissions, shipped with tracking straight from the source.',
+      name: 'Albert Matt',
+      role: 'Art agent & card collector',
+      bio: 'I work directly with every artist and take care of each inquiry, package and shipment myself.',
+      photo: ''
+    };
+    function getAbout(forEdit) {
+      const ag = siteData.agency;
+      if (!ag.about) {
+        if (!forEdit) return ABOUT_DEFAULTS;
+        ag.about = JSON.parse(JSON.stringify(ABOUT_DEFAULTS));
+      }
+      Object.keys(ABOUT_DEFAULTS).forEach((k) => { if (ag.about[k] === undefined) ag.about[k] = ABOUT_DEFAULTS[k]; });
+      return ag.about;
+    }
+    function updateAbout(field, value) {
+      getAbout(true)[field] = value;
+      markDirty();
+    }
+    function renderAbout() {
+      const el = document.getElementById('about-section');
+      if (!el) return;
+      const ab = getAbout(isEditMode);
+      const url = igUrl(siteData.agency.instagram);
+      const photoClick = isEditMode ? `onclick="openImageEditorModal('about', null)" style="cursor:pointer" title="Click to change photo"` : '';
+      const photo = ab.photo
+        ? `<img src="${escapeHtml(resolveImageSrc(ab.photo))}" alt="${escapeHtml(ab.name)}" loading="lazy" style="object-fit:cover" onerror="this.style.display='none'" />`
+        : `<span class="mono">${escapeHtml(getInitials(ab.name))}</span>`;
+      const ig = url ? `<a class="ig-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${IG_ICON}<span>${escapeHtml(igLabel(siteData.agency.instagram))}</span></a>` : '';
+      el.innerHTML = `
+        <p class="sec-kicker" data-placeholder="Kicker" ${editAttrs(`updateAbout('kicker', readEditableText(this))`)}>${escapeHtml(ab.kicker)}</p>
+        <h2 class="sec-title" data-placeholder="Title" ${editAttrs(`updateAbout('title', readEditableText(this))`)}>${escapeHtml(ab.title)}</h2>
+        <div class="about-grid">
+          <p class="about-text" data-placeholder="Write about the concept…" ${editAttrs(`updateAbout('text', readEditableText(this))`)}>${isEditMode ? editableHtml(ab.text) : formatRichText(ab.text)}</p>
+          <aside class="about-card">
+            <div>
+              <div class="about-photo" ${photoClick}>${photo}</div>
+              ${isEditMode ? `<button type="button" class="trust-edit-btn" style="margin-top:.5rem" onclick="openImageEditorModal('about', null)">${ab.photo ? '✎ Change photo' : '+ Add photo'}</button>` : ''}
+            </div>
+            <div>
+              <p class="about-name" data-placeholder="Name" ${editAttrs(`updateAbout('name', readEditableText(this))`)}>${escapeHtml(ab.name)}</p>
+              <p class="about-role" data-placeholder="Role" ${editAttrs(`updateAbout('role', readEditableText(this))`)}>${escapeHtml(ab.role)}</p>
+              <p class="about-bio" data-placeholder="Short bio" ${editAttrs(`updateAbout('bio', readEditableText(this))`)}>${isEditMode ? editableHtml(ab.bio) : formatRichText(ab.bio)}</p>
+              <div class="about-actions">
+                ${ig}
+                <button type="button" class="about-contact" onclick="openInquiryModal({ artistName: 'Southern Eclipse Agency', pieceTitle: 'General Question' })">Contact</button>
+              </div>
+            </div>
+          </aside>
+        </div>
       `;
     }
 
@@ -3811,9 +4105,9 @@
           : editBtn;
       }
       if (ftr) {
-        ftr.innerHTML = url
+        ftr.innerHTML = (url
           ? `<a class="ig-btn ig-footer" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${IG_ICON}<span>${escapeHtml(igLabel(siteData.agency.instagram))}</span></a>`
-          : '';
+          : '') + (isEditMode ? editBtn : '');
       }
     }
 
@@ -5076,7 +5370,7 @@
       const isBanner = mode === 'banner';
       const isShipping = mode === 'shipping';
       document.getElementById('img-ed-preview-box').style.aspectRatio = isBanner ? '21 / 9' : '';
-      document.getElementById('img-ed-title').textContent = isBanner ? 'Cover Banner Photos & Framing' : isShipping ? 'Packaging Photos & Framing' : 'Card Photos & Framing';
+      document.getElementById('img-ed-title').textContent = isBanner ? 'Cover Banner Photos & Framing' : isShipping ? 'Packaging Photos & Framing' : mode === 'about' ? 'About Photo' : 'Card Photos & Framing';
 
       if (isBanner) {
         editorSlides = window.getCoverSlides().map((s) => ({ url: s.url, fit: s.fit, posX: s.posX, posY: s.posY, zoom: s.zoom }));
@@ -5094,6 +5388,14 @@
         editorActiveSlideIdx = 0;
         carouselBar.classList.remove('hidden');
         framingBox.classList.remove('hidden');
+      } else if (mode === 'about') {
+        editorSlides = [{
+          url: (siteData.agency.about && siteData.agency.about.photo) || 'https://placehold.co/600x750/DCE2E8/4A5564?text=Your+Photo',
+          fit: 'cover', posX: 50, posY: 50, zoom: 100
+        }];
+        editorActiveSlideIdx = 0;
+        carouselBar.classList.add('hidden');
+        framingBox.classList.add('hidden');
       } else if (mode === 'avatar') {
         editorSlides = [{
           url: siteData.artists[artistIdx].avatar,
@@ -5272,7 +5574,7 @@
           const webpDataUrl = canvas.toDataURL('image/webp', 0.86);
           const rawBase64 = webpDataUrl.split(',')[1];
 
-          const artistSlug = activeImageTarget.mode === 'banner' ? 'banner' : activeImageTarget.mode === 'shipping' ? 'shipping' : slugify(siteData.artists[activeImageTarget.artistIdx].id);
+          const artistSlug = activeImageTarget.mode === 'banner' ? 'banner' : activeImageTarget.mode === 'shipping' ? 'shipping' : activeImageTarget.mode === 'about' ? 'about' : slugify(siteData.artists[activeImageTarget.artistIdx].id);
           const baseName = slugify(file.name.replace(/\.[^.]+$/, ''));
           const targetPath = `images/${artistSlug}-${baseName}-${Date.now()}.webp`;
 
@@ -5314,6 +5616,16 @@
         closeImageEditorModal();
         renderTrust();
         showToast('Packaging photos updated (click Publish Changes to save to GitHub)');
+        return;
+      }
+
+      if (activeImageTarget.mode === 'about') {
+        const u = editorSlides[0] && editorSlides[0].url;
+        getAbout(true).photo = (u && !/placehold\.co/i.test(u)) ? u : '';
+        markDirty();
+        closeImageEditorModal();
+        renderAbout();
+        showToast('About photo updated (click Publish Changes to save to GitHub)');
         return;
       }
 
