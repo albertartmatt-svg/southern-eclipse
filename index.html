@@ -618,6 +618,30 @@
     .bp-settings label { display: block; font-family: var(--font-accent); font-size: .72rem; color: #4A5564; margin-bottom: .2rem; }
     .bp-settings input[type=text], .bp-settings input[type=number], .bp-settings input[type=date] { width: 100%; padding: .4rem .5rem; border: 1px solid var(--border-hairline); font-size: .82rem; }
     .bp-settings .wide { grid-column: 1 / -1; }
+
+    /* ===== Booster block photo carousel ===== */
+    .bp-car { position: relative; }
+    .bp-slides { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-behavior: smooth; }
+    .bp-slides::-webkit-scrollbar { display: none; }
+    .bp-slides img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
+    .bp-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 2.25rem; height: 2.25rem; background: rgba(255,255,255,.92); border: 1px solid var(--border-hairline); color: var(--ink-primary); font-size: 1rem; cursor: pointer; border-radius: 2px; }
+    .bp-arrow:hover { background: var(--ink-primary); color: #fff; }
+    .bp-arrow.prev { left: .5rem; } .bp-arrow.next { right: .5rem; }
+    .bp-dots { position: absolute; left: 0; right: 0; bottom: .6rem; display: flex; justify-content: center; gap: .4rem; z-index: 3; pointer-events: none; }
+    .bp-dots span { width: .5rem; height: .5rem; border-radius: 50%; background: rgba(255,255,255,.5); border: 1px solid rgba(17,22,28,.35); }
+    .bp-dots span.on { background: #fff; }
+    .bp-edit-tag { position: absolute; left: .5rem; top: .5rem; z-index: 3; padding: .2rem .5rem; font-family: var(--font-accent); font-size: .72rem; background: var(--ink-primary); color: #fff; border-radius: 2px; }
+
+    /* ===== Rich text toolbar ===== */
+    [data-placeholder]:has(> [data-rt]:only-child)::before { content: attr(data-placeholder); color: #8A95A5; }
+    #rt-toolbar { position: fixed; z-index: 90; display: none; align-items: center; gap: .2rem; padding: .3rem; background: #11161C; border-radius: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+    #rt-toolbar button { min-width: 1.9rem; height: 1.9rem; padding: 0 .4rem; background: transparent; color: #F8FAFC; border: 0; border-radius: 3px; font-size: .85rem; cursor: pointer; }
+    #rt-toolbar button:hover { background: rgba(255,255,255,.18); }
+    #rt-toolbar .rt-sep { width: 1px; height: 1.2rem; background: rgba(255,255,255,.25); margin: 0 .15rem; }
+    #rt-toolbar input { width: 12rem; height: 1.9rem; padding: 0 .5rem; font-size: .8rem; border-radius: 3px; border: 0; }
+    #rt-toolbar .rt-link-row { display: none; align-items: center; gap: .3rem; }
+    #rt-toolbar.is-link .rt-main { display: none; } #rt-toolbar.is-link .rt-link-row { display: flex; }
+    #rt-toolbar .rt-main { display: flex; align-items: center; gap: .2rem; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#2E5A78] selection:text-white">
@@ -2941,28 +2965,72 @@
     // Automatically converts [Label](https://...) and bare https://... URLs into safe clickable links
     // Text typed in the visual editor keeps its line breaks (Enter) when saved and shown
     function readEditableText(el) {
-      return (el.innerText || el.textContent || '').replace(/\u00a0/g, ' ');
+      if (el && el.dataset && (el.dataset.rich || el.querySelector(':scope > [data-rt]'))) {
+        return rtSerialize(el);
+      }
+      return (el.innerText || el.textContent || '').replace(/ /g, ' ');
     }
+
+    // Rich text lives in the data as simple markers: **bold**  _italic_  ++underline++  [label](https://link)
+    function rtSerialize(root) {
+      let out = '';
+      const wrap = (inner, pre, post) => {
+        if (!inner.trim()) return inner;
+        const lead = inner.match(/^\s*/)[0];
+        const trail = inner.match(/\s*$/)[0];
+        const core = inner.slice(lead.length, inner.length - trail.length);
+        return lead + pre + core + post + trail;
+      };
+      const walk = (node) => {
+        node.childNodes.forEach((c) => {
+          if (c.nodeType === 3) { out += c.nodeValue.replace(/ /g, ' '); return; }
+          if (c.nodeType !== 1) return;
+          if (c.hasAttribute('data-rt')) return;
+          const t = c.tagName;
+          if (t === 'BR') { out += '\n'; return; }
+          if (t === 'DIV' || t === 'P' || t === 'LI') {
+            if (out !== '' && !out.endsWith('\n')) out += '\n';
+            walk(c); return;
+          }
+          const saved = out; out = '';
+          walk(c);
+          let inner = out; out = saved;
+          const st = (c.getAttribute('style') || '').toLowerCase();
+          const bold = t === 'B' || t === 'STRONG' || /font-weight:\s*(bold|[6-9]00)/.test(st);
+          const ital = t === 'I' || t === 'EM' || /font-style:\s*italic/.test(st);
+          const und = t === 'U' || /text-decoration[^;]*underline/.test(st);
+          if (t === 'A') {
+            const href = c.getAttribute('href') || '';
+            if (/^https?:\/\//i.test(href)) inner = (inner.trim() === href || inner.trim() === href.replace(/^https?:\/\//, '')) && inner.trim() === href ? inner : wrap(inner, '[', `](${href})`);
+          }
+          if (und) inner = wrap(inner, '++', '++');
+          if (ital) inner = wrap(inner, '_', '_');
+          if (bold) inner = wrap(inner, '**', '**');
+          out += inner;
+        });
+      };
+      walk(root);
+      return out.replace(/\n+$/, '');
+    }
+
     function editableHtml(text) {
-      return escapeHtml(text || '').replace(/\r?\n/g, '<br>');
+      return '<span data-rt></span>' + formatRichText(text);
     }
 
     function formatRichText(rawText) {
       const escaped = escapeHtml(rawText || '').replace(/\r?\n/g, '<br>');
-      const mdLinks = [];
-      const withPlaceholders = escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
-        const token = `__MDLINK_${mdLinks.length}__`;
-        mdLinks.push(
-          `<a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-[#2E5A78] underline decoration-[#2E5A78]/50 hover:text-[#1B5E48] break-words transition">${label}</a>`
-        );
-        return token;
-      });
-
-      const withBareLinks = withPlaceholders.replace(/(https?:\/\/[^\s<]+)/g, (url) => {
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-[#2E5A78] underline decoration-[#2E5A78]/50 hover:text-[#1B5E48] break-all transition">${url}</a>`;
-      });
-
-      return withBareLinks.replace(/__MDLINK_(\d+)__/g, (_, idx) => mdLinks[Number(idx)] || '');
+      const tokens = [];
+      const keep = (html) => { const k = `\u0001${tokens.length}\u0002`; tokens.push(html); return k; };
+      const linkCls = 'text-[#2E5A78] underline decoration-[#2E5A78]/50 hover:text-[#1B5E48] break-words transition-colors';
+      let s = escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) =>
+        keep(`<a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="${linkCls}">${label}</a>`));
+      s = s.replace(/(https?:\/\/[^\s<\u0001]+)/g, (url) =>
+        keep(`<a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="${linkCls} break-all">${url}</a>`));
+      s = s
+        .replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, '<strong>$1</strong>')
+        .replace(/\+\+(?=\S)(.+?)(?<=\S)\+\+/g, '<u>$1</u>')
+        .replace(/(?<![\w])_(?=\S)(.+?)(?<=\S)_(?![\w])/g, '<em>$1</em>');
+      return s.replace(/\u0001(\d+)\u0002/g, (_, i) => tokens[Number(i)] || '');
     }
 
     function resolveImageSrc(src) {
@@ -4377,6 +4445,33 @@
       renderBoosterTop(); renderBoosterBuy();
     }
 
+    function boosterBlockImages(bl) {
+      if (!bl) return [];
+      if (Array.isArray(bl.images)) return bl.images.filter(Boolean);
+      return bl.image ? [bl.image] : [];
+    }
+    function scrollBlockSlides(i, dir, ev) {
+      if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+      const el = document.getElementById('bps-' + i);
+      if (!el) return;
+      const w = el.clientWidth;
+      const max = el.scrollWidth - w;
+      let target = el.scrollLeft + dir * w;
+      if (target < -2) target = max;           // wrap around
+      else if (target > max + 2) target = 0;
+      el.scrollTo({ left: target, behavior: 'smooth' });
+    }
+    function wireBlockSlides() {
+      document.querySelectorAll('#booster-page .bp-slides').forEach((el) => {
+        const i = el.dataset.idx;
+        el.addEventListener('scroll', () => {
+          const dots = document.querySelectorAll(`#bpd-${i} span`);
+          const k = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+          dots.forEach((d, n) => d.classList.toggle('on', n === k));
+        }, { passive: true });
+      });
+    }
+
     function renderBooster() {
       const el = document.getElementById('booster-page');
       if (!el) return;
@@ -4403,10 +4498,18 @@
         </div>` : '';
 
       const blocks = (b.blocks || []).map((bl, i) => {
-        const click = isEditMode ? `onclick="openImageEditorModal('booster', ${i})" style="cursor:pointer" title="Click to change photo"` : '';
-        const photo = bl.image
-          ? `<div class="bp-photo" ${click}><img src="${escapeHtml(resolveImageSrc(bl.image))}" alt="${escapeHtml(bl.title)}" loading="lazy" onerror="this.style.display='none'" /></div>`
-          : (isEditMode ? `<div class="bp-photo is-empty" ${click}>Click to add photo</div>` : '');
+        const click = isEditMode ? `onclick="openImageEditorModal('booster', ${i})" style="cursor:pointer" title="Click to edit photos"` : '';
+        const imgs = boosterBlockImages(bl);
+        const multi = imgs.length > 1;
+        const photo = imgs.length
+          ? `<div class="bp-photo bp-car" ${click}>
+               <div class="bp-slides" id="bps-${i}" data-idx="${i}">${imgs.map((u, k) => `<img src="${escapeHtml(resolveImageSrc(u))}" alt="${escapeHtml(bl.title)} ${k + 1}" loading="lazy" onerror="this.style.display='none'" />`).join('')}</div>
+               ${multi ? `<button type="button" class="bp-arrow prev" aria-label="Previous photo" onclick="scrollBlockSlides(${i}, -1, event)">←</button>
+               <button type="button" class="bp-arrow next" aria-label="Next photo" onclick="scrollBlockSlides(${i}, 1, event)">→</button>
+               <div class="bp-dots" id="bpd-${i}">${imgs.map((_, k) => `<span class="${k === 0 ? 'on' : ''}"></span>`).join('')}</div>` : ''}
+               ${isEditMode ? `<span class="bp-edit-tag">✎ ${imgs.length} photo${imgs.length === 1 ? '' : 's'}</span>` : ''}
+             </div>`
+          : (isEditMode ? `<div class="bp-photo is-empty" ${click}>Click to add photos</div>` : '');
         const noPhoto = !photo;
         const ctrl = isEditMode ? `<div class="bp-ctrl">
             <button type="button" class="trust-edit-btn" style="margin-top:0" onclick="moveBoosterBlock(${i}, -1)">↑</button>
@@ -4431,7 +4534,7 @@
             <div>
               <p class="sec-kicker" data-placeholder="Kicker" ${editAttrs(`updateBooster('kicker', readEditableText(this))`)}>${escapeHtml(b.kicker)}</p>
               <h1 class="bp-title" data-placeholder="Title" ${editAttrs(`updateBooster('title', readEditableText(this))`)}>${escapeHtml(b.title)}</h1>
-              <p class="bp-tagline" data-placeholder="Tagline" ${editAttrs(`updateBooster('tagline', readEditableText(this))`)}>${escapeHtml(b.tagline)}</p>
+              <p class="bp-tagline" data-placeholder="Tagline" ${editAttrs(`updateBooster('tagline', readEditableText(this))`)}>${isEditMode ? editableHtml(b.tagline) : formatRichText(String(b.tagline || '').trim())}</p>
               <div class="bp-meta" id="bp-status"></div>
               <a class="bp-cta" href="#booster" onclick="event.preventDefault();document.getElementById('booster-buy').scrollIntoView({behavior:'smooth',block:'start'})">Request packs</a>
             </div>
@@ -4445,6 +4548,7 @@
       `;
       renderBoosterTop();
       renderBoosterBuy();
+      wireBlockSlides();
     }
 
     function applyRoute(scroll) {
@@ -4461,6 +4565,128 @@
       if (!el) return;
       el.innerHTML = isEditMode ? `<a class="ig-btn is-edit" href="#booster">✎ Booster page</a>` : '';
     }
+
+
+    // =======================================================================
+    // Rich text toolbar (bold / italic / underline / link) for text blocks in edit mode
+    // =======================================================================
+    (function initRichToolbar() {
+      const tb = document.createElement('div');
+      tb.id = 'rt-toolbar';
+      tb.setAttribute('role', 'toolbar');
+      tb.innerHTML = `
+        <div class="rt-main">
+          <button type="button" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+          <button type="button" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+          <button type="button" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+          <span class="rt-sep"></span>
+          <button type="button" data-cmd="link" title="Add link">Link</button>
+          <button type="button" data-cmd="unlink" title="Remove link">Unlink</button>
+          <button type="button" data-cmd="clear" title="Clear formatting">Clear</button>
+        </div>
+        <div class="rt-link-row">
+          <input type="text" id="rt-link-input" placeholder="https://…" />
+          <button type="button" data-cmd="link-ok">OK</button>
+          <button type="button" data-cmd="link-cancel">✕</button>
+        </div>`;
+      document.body.appendChild(tb);
+
+      let savedRange = null;
+      let activeEl = null;
+
+      const richHost = (node) => {
+        const el = node && (node.nodeType === 1 ? node : node.parentElement);
+        const host = el && el.closest && el.closest('[data-editable]');
+        if (!host) return null;
+        if (!host.dataset.rich && host.querySelector(':scope > [data-rt]')) host.dataset.rich = '1';
+        return host.dataset.rich ? host : null;
+      };
+      const hide = () => { tb.style.display = 'none'; tb.classList.remove('is-link'); };
+      const fire = () => { if (activeEl) activeEl.dispatchEvent(new Event('input', { bubbles: true })); };
+
+      function position() {
+        const sel = window.getSelection();
+        if (!isEditMode || !sel || sel.rangeCount === 0 || sel.isCollapsed) { if (!tb.classList.contains('is-link')) hide(); return; }
+        const host = richHost(sel.anchorNode);
+        if (!host || host !== richHost(sel.focusNode)) { if (!tb.classList.contains('is-link')) hide(); return; }
+        activeEl = host;
+        const r = sel.getRangeAt(0).getBoundingClientRect();
+        if (!r || (r.width === 0 && r.height === 0)) return;
+        tb.style.display = 'flex';
+        const w = tb.offsetWidth, h = tb.offsetHeight;
+        let left = r.left + r.width / 2 - w / 2;
+        left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+        let top = r.top - h - 8;
+        if (top < 8) top = r.bottom + 8;
+        tb.style.left = left + 'px';
+        tb.style.top = top + 'px';
+      }
+      document.addEventListener('selectionchange', () => { if (document.activeElement !== document.getElementById('rt-link-input')) position(); });
+      window.addEventListener('scroll', () => { if (tb.style.display === 'flex' && !tb.classList.contains('is-link')) position(); }, { passive: true });
+
+      tb.addEventListener('mousedown', (e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
+      tb.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const cmd = btn.dataset.cmd;
+        if (cmd === 'bold' || cmd === 'italic' || cmd === 'underline' || cmd === 'unlink') {
+          document.execCommand(cmd); fire();
+        } else if (cmd === 'clear') {
+          document.execCommand('removeFormat'); document.execCommand('unlink'); fire();
+        } else if (cmd === 'link') {
+          const sel = window.getSelection();
+          if (!sel.rangeCount) return;
+          savedRange = sel.getRangeAt(0).cloneRange();
+          const a = (sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement).closest('a'));
+          const input = document.getElementById('rt-link-input');
+          input.value = a ? (a.getAttribute('href') || '') : '';
+          tb.classList.add('is-link');
+          input.focus();
+        } else if (cmd === 'link-ok') {
+          applyLink();
+        } else if (cmd === 'link-cancel') {
+          tb.classList.remove('is-link');
+          restore();
+        }
+      });
+      function restore() {
+        if (!savedRange) return;
+        const sel = window.getSelection();
+        sel.removeAllRanges(); sel.addRange(savedRange);
+        if (activeEl) activeEl.focus();
+        sel.removeAllRanges(); sel.addRange(savedRange);
+      }
+      function applyLink() {
+        let url = document.getElementById('rt-link-input').value.trim();
+        tb.classList.remove('is-link');
+        restore();
+        if (!url) { document.execCommand('unlink'); fire(); return; }
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+        document.execCommand('createLink', false, url);
+        fire();
+      }
+      document.getElementById('rt-link-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); applyLink(); }
+        if (e.key === 'Escape') { e.preventDefault(); tb.classList.remove('is-link'); restore(); }
+      });
+    })();
+
+    // Paste as plain text inside editable fields (keeps pages clean)
+    document.addEventListener('paste', (e) => {
+      const host = e.target && e.target.closest && e.target.closest('[data-editable]');
+      if (!host) return;
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+      document.execCommand('insertText', false, text);
+    }, true);
+
+    // Fields that are not rich text ignore Ctrl+B / I / U
+    document.addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey) || !/^[biu]$/i.test(e.key)) return;
+      const host = e.target && e.target.closest && e.target.closest('[data-editable]');
+      if (!host) return;
+      if (!host.dataset.rich && !host.querySelector(':scope > [data-rt]')) e.preventDefault();
+    }, true);
 
     function renderDropAlerts() {
       const el = document.getElementById('drop-alerts');
@@ -5833,10 +6059,16 @@
         framingBox.classList.remove('hidden');
       } else if (mode === 'booster') {
         const bo = getBooster(true);
-        const cur = artistIdx === -1 ? bo.heroImage : (bo.blocks[artistIdx] && bo.blocks[artistIdx].image);
-        editorSlides = [{ url: cur || 'https://placehold.co/800x640/DCE2E8/4A5564?text=Photo', fit: 'cover', posX: 50, posY: 50, zoom: 100 }];
+        const ph = 'https://placehold.co/800x640/DCE2E8/4A5564?text=Photo';
+        if (artistIdx === -1) {
+          editorSlides = [{ url: bo.heroImage || ph, fit: 'cover', posX: 50, posY: 50, zoom: 100 }];
+          carouselBar.classList.add('hidden');
+        } else {
+          const list = boosterBlockImages(bo.blocks[artistIdx]);
+          editorSlides = (list.length ? list : [ph]).map((u) => ({ url: u, fit: 'cover', posX: 50, posY: 50, zoom: 100 }));
+          carouselBar.classList.remove('hidden');
+        }
         editorActiveSlideIdx = 0;
-        carouselBar.classList.add('hidden');
         framingBox.classList.add('hidden');
       } else if (mode === 'about') {
         editorSlides = [{
@@ -6086,11 +6318,15 @@
       }
 
       if (activeImageTarget.mode === 'booster') {
-        const u = editorSlides[0] && editorSlides[0].url;
-        const val = (u && !/placehold\.co/i.test(u)) ? u : '';
         const bo = getBooster(true);
-        if (activeImageTarget.artistIdx === -1) bo.heroImage = val;
-        else if (bo.blocks[activeImageTarget.artistIdx]) bo.blocks[activeImageTarget.artistIdx].image = val;
+        if (activeImageTarget.artistIdx === -1) {
+          const u = editorSlides[0] && editorSlides[0].url;
+          bo.heroImage = (u && !/placehold\.co/i.test(u)) ? u : '';
+        } else if (bo.blocks[activeImageTarget.artistIdx]) {
+          const blk = bo.blocks[activeImageTarget.artistIdx];
+          blk.images = editorSlides.map((s) => s.url).filter((u) => u && !/placehold\.co/i.test(u));
+          delete blk.image;
+        }
         markDirty();
         closeImageEditorModal();
         renderBooster();
