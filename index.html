@@ -642,6 +642,17 @@
     #rt-toolbar .rt-link-row { display: none; align-items: center; gap: .3rem; }
     #rt-toolbar.is-link .rt-main { display: none; } #rt-toolbar.is-link .rt-link-row { display: flex; }
     #rt-toolbar .rt-main { display: flex; align-items: center; gap: .2rem; }
+
+    /* hero: text / photo / details (photo goes between them on mobile) */
+    .bp-hero { row-gap: 1.5rem; }
+    .bp-more .bp-tagline { margin-top: 0; }
+    .bp-more .bp-meta { margin-top: 1.25rem; }
+    @media (min-width: 900px) {
+      .bp-hero { row-gap: 1.25rem; align-items: start; }
+      .bp-hero > .bp-head { grid-column: 1; grid-row: 1; }
+      .bp-hero > .bp-more { grid-column: 1; grid-row: 2; }
+      .bp-hero > .bp-photo { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+    }
 </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#2E5A78] selection:text-white">
@@ -4243,6 +4254,7 @@
       kicker: 'First Series',
       title: 'southern eclipse First Series',
       tagline: 'A limited run of sealed booster packs, assembled by southern eclipse.',
+      details: '',
       intro: 'Write here what makes this booster special: what each pack contains, who made the art, how many packs exist.',
       heroImage: 'images/first-series-hero.webp',
       blocks: [
@@ -4274,6 +4286,13 @@
       if (!b) {
         if (!forEdit) return BOOSTER_DEFAULTS;
         b = siteData.booster = JSON.parse(JSON.stringify(BOOSTER_DEFAULTS));
+      }
+      if (b.details === undefined) {
+        // older data kept everything in "tagline": split after its first paragraph
+        const t = String(b.tagline || '');
+        const m = t.match(/\n\s*\n/);
+        if (m) { b.details = t.slice(m.index + m[0].length).replace(/^\s+/, '').replace(/\s+$/, ''); b.tagline = t.slice(0, m.index).replace(/\s+$/, ''); }
+        else b.details = '';
       }
       Object.keys(BOOSTER_DEFAULTS).forEach((k) => {
         if (b[k] === undefined) b[k] = JSON.parse(JSON.stringify(BOOSTER_DEFAULTS[k]));
@@ -4540,14 +4559,17 @@
           <a class="bp-back" href="#">← Back to southern eclipse</a>
           ${settings}
           <div class="bp-hero">
-            <div>
+            <div class="bp-head">
               <p class="sec-kicker" data-placeholder="Kicker" ${editAttrs(`updateBooster('kicker', readEditableText(this))`)}>${escapeHtml(b.kicker)}</p>
               <h1 class="bp-title" data-placeholder="Title" ${editAttrs(`updateBooster('title', readEditableText(this))`)}>${escapeHtml(b.title)}</h1>
               <p class="bp-tagline" data-placeholder="Tagline" ${editAttrs(`updateBooster('tagline', readEditableText(this))`)}>${isEditMode ? editableHtml(b.tagline) : formatRichText(String(b.tagline || '').trim())}</p>
+            </div>
+            ${hero}
+            <div class="bp-more">
+              ${(isEditMode || String(b.details || '').trim()) ? `<p class="bp-tagline bp-details" data-placeholder="More details (shown under the photo on mobile)" ${editAttrs(`updateBooster('details', readEditableText(this))`)}>${isEditMode ? editableHtml(b.details) : formatRichText(String(b.details || '').trim())}</p>` : ''}
               <div class="bp-meta" id="bp-status"></div>
               <a class="bp-cta" href="#booster" onclick="event.preventDefault();document.getElementById('booster-buy').scrollIntoView({behavior:'smooth',block:'start'})">Request packs</a>
             </div>
-            ${hero}
           </div>
           <p class="bp-intro" data-placeholder="Introduction" ${editAttrs(`updateBooster('intro', readEditableText(this))`)}>${isEditMode ? editableHtml(b.intro) : formatRichText(b.intro)}</p>
           <div class="bp-blocks">${blocks}</div>
