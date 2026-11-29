@@ -568,6 +568,56 @@
     .about-contact:hover { background: var(--accent-glacial); border-color: var(--accent-glacial); }
     #site-footer { position: relative; }
     #site-footer::before { content: ''; position: absolute; top: -1px; left: 0; width: 4.5rem; height: 3px; background: var(--ink-primary); }
+
+    /* ===== Booster page / banner link ===== */
+    #home-view { display: contents; }
+    body.booster-view #home-view { display: none; }
+    .cover-slide[data-link] { cursor: pointer; }
+    .cover-cta { position: absolute; left: 1.25rem; bottom: 3.4rem; z-index: 4; padding: .55rem .95rem; background: var(--ink-primary); color: #F8FAFC; font-family: var(--font-accent); font-size: .82rem; letter-spacing: .04em; text-decoration: none; border: 1px solid rgba(255,255,255,.35); border-radius: 2px; }
+    .cover-cta:hover { background: #fff; color: var(--ink-primary); }
+    .booster-page { width: 100%; }
+    .bp-wrap { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    @media (min-width: 640px) { .bp-wrap { padding: 2rem 1.5rem 4rem; } }
+    .bp-back { display: inline-block; font-family: var(--font-accent); font-size: .8rem; color: var(--accent-glacial); text-decoration: none; margin-bottom: 1.25rem; }
+    .bp-back:hover { text-decoration: underline; }
+    .bp-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; align-items: center; }
+    @media (min-width: 900px) { .bp-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3rem; } }
+    .bp-title { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: clamp(2rem, 5.2vw, 3.6rem); letter-spacing: -0.045em; line-height: 1.02; color: var(--ink-primary); margin-top: .5rem; }
+    .bp-tagline { font-size: 1.1rem; line-height: 1.55; color: #2B3440; margin-top: 1rem; max-width: 34rem; }
+    .bp-meta { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1.25rem; }
+    .bp-chip { font-family: var(--font-accent); font-size: .8rem; padding: .35rem .7rem; border: 1px solid var(--border-hairline); background: #fff; border-radius: 2px; color: var(--ink-primary); }
+    .bp-chip.is-ok { border-color: #1B5E48; color: #1B5E48; }
+    .bp-chip.is-out { background: var(--ink-primary); color: #fff; border-color: var(--ink-primary); }
+    .bp-cta { display: inline-block; margin-top: 1.4rem; padding: .75rem 1.3rem; background: #1B5E48; color: #fff; font-weight: 600; font-size: .9rem; border-radius: 2px; text-decoration: none; border: 0; cursor: pointer; }
+    .bp-cta:hover { background: #144737; }
+    .bp-photo { position: relative; aspect-ratio: 5 / 4; overflow: hidden; background: #0E1319; border: 1px solid var(--border-hairline); box-shadow: 6px 6px 0 var(--border-hairline); }
+    .bp-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .bp-photo.is-empty { display: flex; align-items: center; justify-content: center; color: #8A95A5; font-family: var(--font-accent); font-size: .85rem; background: #E6ECF2; }
+    .bp-intro { margin-top: 3rem; font-size: 1.05rem; line-height: 1.75; color: #2B3440; max-width: 46rem; }
+    .bp-blocks { margin-top: 3rem; display: grid; gap: 3rem; }
+    .bp-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: center; position: relative; }
+    @media (min-width: 768px) { .bp-block { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; } .bp-block.is-flip .bp-photo { order: 2; } }
+    .bp-block h3 { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 1.35rem; letter-spacing: -0.035em; color: var(--ink-primary); }
+    .bp-block p { margin-top: .7rem; font-size: .98rem; line-height: 1.7; color: #2B3440; }
+    .bp-ctrl { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+    .bp-buy { margin-top: 3.5rem; padding: 1.5rem; border: 1px solid var(--border-hairline); border-top: 3px solid var(--ink-primary); background: #fff; box-shadow: 6px 6px 0 var(--border-hairline); }
+    @media (min-width: 640px) { .bp-buy { padding: 2rem; } }
+    .bp-buy h2 { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.04em; color: var(--ink-primary); }
+    .bp-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; margin-top: 1.25rem; }
+    @media (min-width: 640px) { .bp-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bp-form .full { grid-column: 1 / -1; } }
+    .bp-form label { display: block; font-family: var(--font-accent); font-size: .74rem; color: #4A5564; margin-bottom: .25rem; }
+    .bp-form input, .bp-form select, .bp-form textarea { width: 100%; padding: .6rem .7rem; border: 1px solid var(--border-hairline); background: #FAFBFD; font-size: .9rem; border-radius: 2px; }
+    .bp-form input:focus, .bp-form select:focus, .bp-form textarea:focus { outline: 2px solid var(--accent-glacial); outline-offset: 0; background: #fff; }
+    .bp-total { font-family: var(--font-accent); font-size: .95rem; color: var(--ink-primary); }
+    .bp-note { font-size: .8rem; line-height: 1.55; color: #4A5564; margin-top: .9rem; }
+    .bp-msg { margin-top: 1rem; padding: .8rem 1rem; font-size: .9rem; border: 1px solid var(--border-hairline); background: #F1F4F7; }
+    .bp-msg.is-ok { border-color: #1B5E48; background: #EAF4EF; color: #144737; }
+    .bp-msg.is-err { border-color: #B3382C; background: #FBEDEB; color: #8A2A20; }
+    .bp-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    .bp-settings { margin-bottom: 1.5rem; padding: 1rem; border: 1px dashed var(--accent-glacial); background: #fff; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; }
+    .bp-settings label { display: block; font-family: var(--font-accent); font-size: .72rem; color: #4A5564; margin-bottom: .2rem; }
+    .bp-settings input[type=text], .bp-settings input[type=number], .bp-settings input[type=date] { width: 100%; padding: .4rem .5rem; border: 1px solid var(--border-hairline); font-size: .82rem; }
+    .bp-settings .wide { grid-column: 1 / -1; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#2E5A78] selection:text-white">
@@ -2175,6 +2225,7 @@
     </div>
   </header>
 
+  <div id="home-view">
   <!-- =====================================================================
        COVER BANNER (rotating). Manage it from the Visual Editor (?edit) with
        the "Edit Banner" button. Optional defaults live in BANNER_SLIDES in
@@ -2269,6 +2320,9 @@
     <section id="trust-section" class="trust" aria-label="How it works"></section>
     <section id="drop-alerts" aria-label="Drop alerts"></section>
   </div>
+  </div><!-- /home-view -->
+
+  <section id="booster-page" class="booster-page flex-1" hidden aria-label="First Series booster packs"></section>
   <input type="file" id="sold-file-input" accept="image/*" multiple class="hidden" />
 
   <!-- =====================================================================
@@ -2282,6 +2336,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
+        <span id="ftr-booster"></span>
         <span id="footer-shipping" class="font-mono text-xs text-[#4A5564]">Worldwide Tracked Shipping · WISE / PayPal / Wire</span>
         <span id="ftr-ig"></span>
         <button type="button" onclick="openInquiryModal({ artistName: 'Southern Eclipse Agency', pieceTitle: 'Agency & Shipping Question' })"
@@ -2482,6 +2537,11 @@
       </div>
 
       <!-- Framing & Cropping Controls -->
+      <div id="img-ed-link-box" class="hidden p-3.5 rounded-xl bg-[#F1F4F7] border border-[#DCE2E8] space-y-2">
+        <span class="font-mono text-xs font-medium text-[#11161C]">Banner link (optional)</span>
+        <input type="text" id="img-ed-link" placeholder="#booster  or  https://…" class="w-full px-3 py-2 rounded-lg border border-[#DCE2E8] bg-white text-xs" />
+        <input type="text" id="img-ed-link-label" placeholder="Button text, e.g. First Series →" class="w-full px-3 py-2 rounded-lg border border-[#DCE2E8] bg-white text-xs" />
+      </div>
       <div id="img-ed-framing-controls" class="p-3.5 rounded-xl bg-[#F1F4F7] border border-[#DCE2E8] space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-mono text-xs font-medium text-[#11161C]">Framing Mode</span>
@@ -3608,6 +3668,8 @@
       renderAbout();
       renderFooter();
       renderAgencyLinks();
+      renderBoosterLinks();
+      applyRoute(false);
     }
 
     // =======================================================================
@@ -4029,9 +4091,318 @@
       `;
     }
 
+
+    // =======================================================================
+    // First Series booster page (#booster). Data in siteData.booster.
+    // Requests go to a Google Sheet (Apps Script URL) or, without one, to Web3Forms.
+    // =======================================================================
+    const BOOSTER_DEFAULTS = {
+      enabled: true,
+      kicker: 'First Series',
+      title: 'southern eclipse First Series',
+      tagline: 'A limited run of sealed booster packs, assembled by southern eclipse.',
+      intro: 'Write here what makes this booster special: what each pack contains, who made the art, how many packs exist.',
+      heroImage: 'images/first-series-hero.webp',
+      blocks: [
+        { image: '', title: "What's inside", text: 'Describe the cards and extras inside each pack.' },
+        { image: '', title: 'The artists', text: 'Tell the story behind the hand-made pieces and who is involved.' }
+      ],
+      price: 200,
+      currency: 'USD',
+      stock: 29,
+      maxPerOrder: 3,
+      opensOn: '2026-12-01',
+      sheetUrl: '',
+      form: {
+        title: 'Request your packs',
+        name: 'Your name', email: 'Email address', country: 'Shipping country', quantity: 'Packs', notes: 'Notes (optional)',
+        button: 'Send request',
+        note: 'This is a request, not an automatic purchase. We confirm availability and payment (WISE / PayPal / Wire) by email, then ship worldwide with tracking.'
+      }
+    };
+
+    let boosterRequested = 0;      // packs already requested (from the Google Sheet)
+    let boosterCountLoaded = false;
+    let boosterMsg = null;         // { tone, text }
+    let boosterSending = false;
+
+    function getBooster(forEdit) {
+      const ag = siteData.agency || (siteData.agency = {});
+      let b = siteData.booster;
+      if (!b) {
+        if (!forEdit) return BOOSTER_DEFAULTS;
+        b = siteData.booster = JSON.parse(JSON.stringify(BOOSTER_DEFAULTS));
+      }
+      Object.keys(BOOSTER_DEFAULTS).forEach((k) => {
+        if (b[k] === undefined) b[k] = JSON.parse(JSON.stringify(BOOSTER_DEFAULTS[k]));
+      });
+      if (!b.form) b.form = {};
+      Object.keys(BOOSTER_DEFAULTS.form).forEach((k) => { if (b.form[k] === undefined) b.form[k] = BOOSTER_DEFAULTS.form[k]; });
+      if (!Array.isArray(b.blocks)) b.blocks = [];
+      return b;
+    }
+    function isBoosterRoute() { return /^#\/?booster\b/i.test(location.hash); }
+    function updateBooster(field, value) { getBooster(true)[field] = value; markDirty(); }
+    function updateBoosterNum(field, value, min) {
+      const n = Math.max(min, parseInt(value, 10) || 0);
+      getBooster(true)[field] = n; markDirty(); renderBoosterBuy(); renderBoosterTop();
+    }
+    function updateBoosterForm(field, value) { getBooster(true).form[field] = value; markDirty(); }
+    function updateBoosterBlock(i, field, value) { const b = getBooster(true).blocks[i]; if (b) { b[field] = value; markDirty(); } }
+    function addBoosterBlock() { getBooster(true).blocks.push({ image: '', title: 'New section', text: 'Write something here.' }); markDirty(); renderBooster(); }
+    async function deleteBoosterBlock(i) {
+      const ok = await customConfirm('Remove section', 'Remove this section from the page?');
+      if (!ok) return;
+      getBooster(true).blocks.splice(i, 1); markDirty(); renderBooster();
+    }
+    function moveBoosterBlock(i, dir) {
+      const a = getBooster(true).blocks; const j = i + dir;
+      if (j < 0 || j >= a.length) return;
+      [a[i], a[j]] = [a[j], a[i]]; markDirty(); renderBooster();
+    }
+
+    function boosterOpensAt(b) {
+      const d = String(b.opensOn || '').trim();
+      if (!d) return null;
+      const t = new Date(d + 'T00:00:00-03:00');
+      return isNaN(t.getTime()) ? null : t;
+    }
+    function boosterOpensLabel(b) {
+      const t = boosterOpensAt(b);
+      return t ? t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Santiago' }) : '';
+    }
+    function boosterState() {
+      const b = getBooster(isEditMode);
+      const total = Math.max(0, parseInt(b.stock, 10) || 0);
+      const remaining = Math.max(0, total - (b.sheetUrl ? boosterRequested : 0));
+      const opens = boosterOpensAt(b);
+      const notYet = !!opens && Date.now() < opens.getTime();
+      return { b, total, remaining, notYet, soldOut: remaining <= 0 };
+    }
+
+    async function loadBoosterCount() {
+      const b = getBooster(false);
+      if (!b.sheetUrl || !/^https:\/\//i.test(b.sheetUrl)) return;
+      try {
+        const res = await fetch(b.sheetUrl, { method: 'GET' });
+        const j = await res.json();
+        if (j && typeof j.requested === 'number') {
+          boosterRequested = j.requested; boosterCountLoaded = true;
+          renderBoosterTop(); renderBoosterBuy();
+        }
+      } catch (e) { /* keep manual stock */ }
+    }
+
+    function boosterChipHtml(st) {
+      if (st.notYet) return `<span class="bp-chip">Opens ${escapeHtml(boosterOpensLabel(st.b))}</span>`;
+      if (st.soldOut) return `<span class="bp-chip is-out">Sold out</span>`;
+      const low = st.remaining <= 10;
+      return `<span class="bp-chip is-ok">${low ? 'Only ' + st.remaining + ' left' : st.remaining + ' packs available'}</span>`;
+    }
+
+    function renderBoosterTop() {
+      const el = document.getElementById('bp-status');
+      if (!el) return;
+      const st = boosterState();
+      el.innerHTML = `<span class="bp-chip">$${escapeHtml(String(st.b.price))} ${escapeHtml(st.b.currency)} / pack</span>${boosterChipHtml(st)}`;
+    }
+
+    function renderBoosterBuy() {
+      const el = document.getElementById('booster-buy');
+      if (!el) return;
+      const st = boosterState();
+      const b = st.b; const f = b.form;
+      // keep what the visitor already typed
+      const keep = {};
+      ['bp-name', 'bp-email', 'bp-country', 'bp-qty', 'bp-notes'].forEach((id) => { const x = document.getElementById(id); if (x) keep[id] = x.value; });
+
+      const lbl = (key) => isEditMode
+        ? `<span data-placeholder="${key}" ${editAttrs(`updateBoosterForm('${key}', readEditableText(this))`)}>${escapeHtml(f[key])}</span>`
+        : escapeHtml(f[key]);
+
+      const lf = (id) => (isEditMode ? '' : `for="${id}"`);
+      const maxQty = Math.max(1, Math.min(parseInt(b.maxPerOrder, 10) || 1, st.soldOut ? 1 : st.remaining));
+      const qtyOpts = Array.from({ length: maxQty }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+      const closed = !isEditMode && (st.notYet || st.soldOut);
+
+      let body;
+      if (!isEditMode && st.soldOut && !st.notYet) {
+        body = `<div class="bp-msg">All packs have been requested. Thank you for the support!</div>`;
+      } else if (!isEditMode && st.notYet) {
+        body = `<div class="bp-msg">Requests open on <strong>${escapeHtml(boosterOpensLabel(b))}</strong>.</div>`;
+      } else {
+        body = `
+        <form class="bp-form" id="bp-form" onsubmit="submitBoosterRequest(event)" novalidate>
+          <div><label ${lf('bp-name')}>${lbl('name')} *</label><input id="bp-name" name="name" type="text" autocomplete="name" required /></div>
+          <div><label ${lf('bp-email')}>${lbl('email')} *</label><input id="bp-email" name="email" type="email" autocomplete="email" required /></div>
+          <div><label ${lf('bp-country')}>${lbl('country')} *</label><input id="bp-country" name="country" type="text" autocomplete="country-name" required /></div>
+          <div><label ${lf('bp-qty')}>${lbl('quantity')} *</label><select id="bp-qty" name="quantity" onchange="updateBoosterTotal()">${qtyOpts}</select></div>
+          <div class="full"><label ${lf('bp-notes')}>${lbl('notes')}</label><textarea id="bp-notes" name="notes" rows="3"></textarea></div>
+          <input class="bp-hp" type="text" name="website" id="bp-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="full" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between">
+            <span class="bp-total" id="bp-total"></span>
+            <button type="submit" class="bp-cta" style="margin-top:0" id="bp-submit" ${boosterSending ? 'disabled' : ''}>${isEditMode ? `<span data-placeholder="button" ${editAttrs(`updateBoosterForm('button', readEditableText(this))`)}>${escapeHtml(f.button)}</span>` : escapeHtml(f.button)}</button>
+          </div>
+        </form>`;
+      }
+      const msg = boosterMsg ? `<div class="bp-msg is-${boosterMsg.tone}" role="status">${escapeHtml(boosterMsg.text)}</div>` : '';
+      el.innerHTML = `
+        <h2 data-placeholder="Form title" ${editAttrs(`updateBoosterForm('title', readEditableText(this))`)}>${escapeHtml(f.title)}</h2>
+        ${body}
+        ${msg}
+        <p class="bp-note" data-placeholder="Note" ${editAttrs(`updateBoosterForm('note', readEditableText(this))`)}>${isEditMode ? editableHtml(f.note) : formatRichText(f.note)}</p>
+      `;
+      Object.keys(keep).forEach((id) => { const x = document.getElementById(id); if (x) x.value = keep[id]; });
+      if (closed) { /* no form shown */ }
+      updateBoosterTotal();
+    }
+
+    function updateBoosterTotal() {
+      const t = document.getElementById('bp-total');
+      if (!t) return;
+      const b = getBooster(isEditMode);
+      const q = parseInt((document.getElementById('bp-qty') || {}).value, 10) || 1;
+      t.textContent = `Total: $${(q * (Number(b.price) || 0)).toLocaleString('en-US')} ${b.currency} + shipping`;
+    }
+
+    async function submitBoosterRequest(e) {
+      e.preventDefault();
+      if (isEditMode) { showToast('Preview only: requests are disabled in edit mode', 'error'); return; }
+      if (boosterSending) return;
+      const st = boosterState();
+      const g = (id) => String((document.getElementById(id) || {}).value || '').trim();
+      const data = { name: g('bp-name'), email: g('bp-email'), country: g('bp-country'), quantity: parseInt(g('bp-qty'), 10) || 1, notes: g('bp-notes'), website: g('bp-hp') };
+      if (!data.name || !/^\S+@\S+\.\S+$/.test(data.email) || !data.country) {
+        boosterMsg = { tone: 'err', text: 'Please fill in your name, a valid email and your shipping country.' };
+        renderBoosterBuy(); return;
+      }
+      if (st.soldOut || st.notYet) return;
+      if (data.quantity > st.remaining) data.quantity = st.remaining;
+      boosterSending = true; boosterMsg = { tone: 'ok', text: 'Sending…' }; renderBoosterBuy();
+      try {
+        if (st.b.sheetUrl && /^https:\/\//i.test(st.b.sheetUrl)) {
+          const res = await fetch(st.b.sheetUrl, { method: 'POST', body: JSON.stringify(data) });
+          const j = await res.json();
+          if (!j.ok) {
+            if (j.error === 'soldout') { boosterRequested = j.requested || st.total; boosterMsg = { tone: 'err', text: 'Sorry, there are not enough packs left for that request.' }; }
+            else throw new Error(j.error || 'error');
+          } else {
+            boosterRequested = typeof j.requested === 'number' ? j.requested : boosterRequested + data.quantity;
+            boosterMsg = { tone: 'ok', text: `Request received: ${data.quantity} pack${data.quantity === 1 ? '' : 's'}. We will write to ${data.email} to confirm.` };
+            ['bp-name', 'bp-email', 'bp-country', 'bp-notes'].forEach((id) => { const x = document.getElementById(id); if (x) x.value = ''; });
+          }
+        } else {
+          const key = (document.querySelector('#web3forms-form [name="access_key"]') || {}).value;
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: key, subject: `First Series request: ${data.quantity} pack(s)`, from_name: data.name, email: data.email,
+              name: data.name, country: data.country, packs: data.quantity,
+              total: `$${data.quantity * (Number(st.b.price) || 0)} ${st.b.currency}`, notes: data.notes
+            })
+          });
+          const j = await res.json();
+          if (!j.success) throw new Error('send failed');
+          boosterMsg = { tone: 'ok', text: `Request received: ${data.quantity} pack${data.quantity === 1 ? '' : 's'}. We will write to ${data.email} to confirm.` };
+        }
+      } catch (err) {
+        boosterMsg = { tone: 'err', text: 'We could not send your request. Please try again, or message us on Instagram.' };
+      }
+      boosterSending = false;
+      renderBoosterTop(); renderBoosterBuy();
+    }
+
+    function renderBooster() {
+      const el = document.getElementById('booster-page');
+      if (!el) return;
+      const b0 = getBooster(isEditMode);
+      const active = isBoosterRoute() && (isEditMode || (!!siteData.booster && siteData.booster.enabled !== false));
+      document.body.classList.toggle('booster-view', active);
+      if (!active) { el.hidden = true; el.innerHTML = ''; return; }
+      el.hidden = false;
+      const b = b0;
+      const heroUrl = b.heroImage;
+      const heroClick = isEditMode ? `onclick="openImageEditorModal('booster', -1)" style="cursor:pointer" title="Click to change photo"` : '';
+      const hero = heroUrl
+        ? `<div class="bp-photo" ${heroClick}><img src="${escapeHtml(resolveImageSrc(heroUrl))}" alt="${escapeHtml(b.title)}" onerror="this.style.display='none'" /></div>`
+        : `<div class="bp-photo is-empty" ${heroClick}>${isEditMode ? 'Click to add photo' : ''}</div>`;
+
+      const settings = isEditMode ? `
+        <div class="bp-settings">
+          <div><label>Price per pack (USD)</label><input type="number" min="0" value="${escapeHtml(String(b.price))}" onchange="updateBoosterNum('price', this.value, 0)" /></div>
+          <div><label>Total stock (packs)</label><input type="number" min="0" value="${escapeHtml(String(b.stock))}" onchange="updateBoosterNum('stock', this.value, 0)" /></div>
+          <div><label>Max packs per request</label><input type="number" min="1" value="${escapeHtml(String(b.maxPerOrder))}" onchange="updateBoosterNum('maxPerOrder', this.value, 1)" /></div>
+          <div><label>Requests open on (empty = now)</label><input type="date" value="${escapeHtml(b.opensOn || '')}" onchange="updateBooster('opensOn', this.value); renderBoosterTop(); renderBoosterBuy();" /></div>
+          <div class="wide"><label>Google Sheet URL (Apps Script web app). Empty = requests arrive by email and stock is the number above</label><input type="text" value="${escapeHtml(b.sheetUrl || '')}" placeholder="https://script.google.com/macros/s/…/exec" onchange="updateBooster('sheetUrl', this.value.trim()); loadBoosterCount();" /></div>
+          <div class="wide"><label><input type="checkbox" ${b.enabled !== false ? 'checked' : ''} onchange="updateBooster('enabled', this.checked)" /> Page is public (uncheck to hide it from visitors)</label></div>
+        </div>` : '';
+
+      const blocks = (b.blocks || []).map((bl, i) => {
+        const click = isEditMode ? `onclick="openImageEditorModal('booster', ${i})" style="cursor:pointer" title="Click to change photo"` : '';
+        const photo = bl.image
+          ? `<div class="bp-photo" ${click}><img src="${escapeHtml(resolveImageSrc(bl.image))}" alt="${escapeHtml(bl.title)}" loading="lazy" onerror="this.style.display='none'" /></div>`
+          : (isEditMode ? `<div class="bp-photo is-empty" ${click}>Click to add photo</div>` : '');
+        const noPhoto = !photo;
+        const ctrl = isEditMode ? `<div class="bp-ctrl">
+            <button type="button" class="trust-edit-btn" style="margin-top:0" onclick="moveBoosterBlock(${i}, -1)">↑</button>
+            <button type="button" class="trust-edit-btn" style="margin-top:0" onclick="moveBoosterBlock(${i}, 1)">↓</button>
+            <button type="button" class="trust-edit-btn trust-del" style="margin-top:0" onclick="deleteBoosterBlock(${i})">Remove section</button></div>` : '';
+        return `
+          <div class="bp-block ${i % 2 ? 'is-flip' : ''}" ${noPhoto ? 'style="grid-template-columns:minmax(0,1fr)"' : ''}>
+            ${photo}
+            <div>
+              <h3 data-placeholder="Title" ${editAttrs(`updateBoosterBlock(${i}, 'title', readEditableText(this))`)}>${escapeHtml(bl.title)}</h3>
+              <p data-placeholder="Text" ${editAttrs(`updateBoosterBlock(${i}, 'text', readEditableText(this))`)}>${isEditMode ? editableHtml(bl.text) : formatRichText(bl.text)}</p>
+              ${ctrl}
+            </div>
+          </div>`;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="bp-wrap">
+          <a class="bp-back" href="#">← Back to southern eclipse</a>
+          ${settings}
+          <div class="bp-hero">
+            <div>
+              <p class="sec-kicker" data-placeholder="Kicker" ${editAttrs(`updateBooster('kicker', readEditableText(this))`)}>${escapeHtml(b.kicker)}</p>
+              <h1 class="bp-title" data-placeholder="Title" ${editAttrs(`updateBooster('title', readEditableText(this))`)}>${escapeHtml(b.title)}</h1>
+              <p class="bp-tagline" data-placeholder="Tagline" ${editAttrs(`updateBooster('tagline', readEditableText(this))`)}>${escapeHtml(b.tagline)}</p>
+              <div class="bp-meta" id="bp-status"></div>
+              <a class="bp-cta" href="#booster" onclick="event.preventDefault();document.getElementById('booster-buy').scrollIntoView({behavior:'smooth',block:'start'})">Request packs</a>
+            </div>
+            ${hero}
+          </div>
+          <p class="bp-intro" data-placeholder="Introduction" ${editAttrs(`updateBooster('intro', readEditableText(this))`)}>${isEditMode ? editableHtml(b.intro) : formatRichText(b.intro)}</p>
+          <div class="bp-blocks">${blocks}</div>
+          ${isEditMode ? `<button type="button" class="trust-edit-btn" onclick="addBoosterBlock()">+ Add section</button>` : ''}
+          <div class="bp-buy" id="booster-buy"></div>
+        </div>
+      `;
+      renderBoosterTop();
+      renderBoosterBuy();
+    }
+
+    function applyRoute(scroll) {
+      const was = document.body.classList.contains('booster-view');
+      renderBooster();
+      const now = document.body.classList.contains('booster-view');
+      if (now && !boosterCountLoaded) loadBoosterCount();
+      if (scroll && now !== was) window.scrollTo(0, 0);
+    }
+    window.addEventListener('hashchange', () => applyRoute(true));
+
+    function renderBoosterLinks() {
+      const el = document.getElementById('ftr-booster');
+      if (!el) return;
+      el.innerHTML = isEditMode ? `<a class="ig-btn is-edit" href="#booster">✎ Booster page</a>` : '';
+    }
+
     function renderDropAlerts() {
       const el = document.getElementById('drop-alerts');
       if (!el) return;
+      const shown = siteData.agency.showDropAlerts === true;
+      if (!shown && !isEditMode) { el.innerHTML = ''; el.hidden = true; return; }
+      el.hidden = false;
       const next = String(siteData.agency.nextDrop || '').trim();
       const nextHtml = (next || isEditMode)
         ? `<p class="drop-next"><span class="drop-next-k">NEXT DROP</span><span class="drop-next-val" data-placeholder="Click to add a date or note" ${editAttrs(`updateAgencyField('nextDrop', readEditableText(this))`)}>${escapeHtml(next)}</span></p>`
@@ -4044,7 +4415,14 @@
           </div>
           <button type="button" class="drop-btn" onclick="openInquiryModal({ artistName: 'Southern Eclipse Agency', pieceTitle: 'Drop alert request' })">Notify me</button>
         </div>
+        ${isEditMode ? `<button type="button" class="trust-edit-btn" onclick="toggleDropAlerts()">${shown ? 'Hide this bar from visitors' : 'Bar is hidden from visitors. Click to show it'}</button>` : ''}
       `;
+    }
+
+    function toggleDropAlerts() {
+      siteData.agency.showDropAlerts = siteData.agency.showDropAlerts !== true;
+      markDirty();
+      renderDropAlerts();
     }
 
     function updateAgencyField(key, value) {
@@ -5370,10 +5748,10 @@
       const isBanner = mode === 'banner';
       const isShipping = mode === 'shipping';
       document.getElementById('img-ed-preview-box').style.aspectRatio = isBanner ? '21 / 9' : '';
-      document.getElementById('img-ed-title').textContent = isBanner ? 'Cover Banner Photos & Framing' : isShipping ? 'Packaging Photos & Framing' : mode === 'about' ? 'About Photo' : 'Card Photos & Framing';
+      document.getElementById('img-ed-title').textContent = isBanner ? 'Cover Banner Photos & Framing' : isShipping ? 'Packaging Photos & Framing' : mode === 'about' ? 'About Photo' : mode === 'booster' ? 'First Series Photo' : 'Card Photos & Framing';
 
       if (isBanner) {
-        editorSlides = window.getCoverSlides().map((s) => ({ url: s.url, fit: s.fit, posX: s.posX, posY: s.posY, zoom: s.zoom }));
+        editorSlides = window.getCoverSlides().map((s) => ({ url: s.url, fit: s.fit, posX: s.posX, posY: s.posY, zoom: s.zoom, link: s.link || '', linkLabel: s.linkLabel || '' }));
         if (!editorSlides.length) {
           editorSlides = [{ url: 'https://placehold.co/2400x900/DCE2E8/4A5564?text=New+Banner+Image', fit: 'cover', posX: 50, posY: 50, zoom: 100 }];
         }
@@ -5388,6 +5766,13 @@
         editorActiveSlideIdx = 0;
         carouselBar.classList.remove('hidden');
         framingBox.classList.remove('hidden');
+      } else if (mode === 'booster') {
+        const bo = getBooster(true);
+        const cur = artistIdx === -1 ? bo.heroImage : (bo.blocks[artistIdx] && bo.blocks[artistIdx].image);
+        editorSlides = [{ url: cur || 'https://placehold.co/800x640/DCE2E8/4A5564?text=Photo', fit: 'cover', posX: 50, posY: 50, zoom: 100 }];
+        editorActiveSlideIdx = 0;
+        carouselBar.classList.add('hidden');
+        framingBox.classList.add('hidden');
       } else if (mode === 'about') {
         editorSlides = [{
           url: (siteData.agency.about && siteData.agency.about.photo) || 'https://placehold.co/600x750/DCE2E8/4A5564?text=Your+Photo',
@@ -5438,6 +5823,13 @@
       previewImg.style.cssText = getFrameStyle(slide);
 
       document.getElementById('img-ed-url').value = slide.url;
+      const linkBox = document.getElementById('img-ed-link-box');
+      const isBannerMode = !!(activeImageTarget && activeImageTarget.mode === 'banner');
+      linkBox.classList.toggle('hidden', !isBannerMode);
+      if (isBannerMode) {
+        document.getElementById('img-ed-link').value = slide.link || '';
+        document.getElementById('img-ed-link-label').value = slide.linkLabel || '';
+      }
       document.getElementById('img-ed-slide-count').textContent = `Photo ${editorActiveSlideIdx + 1} of ${editorSlides.length}`;
       document.getElementById('img-ed-del-slide').disabled = editorSlides.length <= 1;
       document.getElementById('img-ed-del-slide').classList.toggle('opacity-40', editorSlides.length <= 1);
@@ -5474,6 +5866,15 @@
         `;
       }).join('');
     }
+
+    document.addEventListener('input', (e) => {
+      if (e.target && (e.target.id === 'img-ed-link' || e.target.id === 'img-ed-link-label')) {
+        const s = editorSlides[editorActiveSlideIdx];
+        if (!s) return;
+        if (e.target.id === 'img-ed-link') s.link = e.target.value.trim();
+        else s.linkLabel = e.target.value.trim();
+      }
+    });
 
     function selectEditorSlide(idx) {
       editorActiveSlideIdx = idx;
@@ -5574,7 +5975,7 @@
           const webpDataUrl = canvas.toDataURL('image/webp', 0.86);
           const rawBase64 = webpDataUrl.split(',')[1];
 
-          const artistSlug = activeImageTarget.mode === 'banner' ? 'banner' : activeImageTarget.mode === 'shipping' ? 'shipping' : activeImageTarget.mode === 'about' ? 'about' : slugify(siteData.artists[activeImageTarget.artistIdx].id);
+          const artistSlug = activeImageTarget.mode === 'banner' ? 'banner' : activeImageTarget.mode === 'shipping' ? 'shipping' : activeImageTarget.mode === 'about' ? 'about' : activeImageTarget.mode === 'booster' ? 'first-series' : slugify(siteData.artists[activeImageTarget.artistIdx].id);
           const baseName = slugify(file.name.replace(/\.[^.]+$/, ''));
           const targetPath = `images/${artistSlug}-${baseName}-${Date.now()}.webp`;
 
@@ -5619,6 +6020,19 @@
         return;
       }
 
+      if (activeImageTarget.mode === 'booster') {
+        const u = editorSlides[0] && editorSlides[0].url;
+        const val = (u && !/placehold\.co/i.test(u)) ? u : '';
+        const bo = getBooster(true);
+        if (activeImageTarget.artistIdx === -1) bo.heroImage = val;
+        else if (bo.blocks[activeImageTarget.artistIdx]) bo.blocks[activeImageTarget.artistIdx].image = val;
+        markDirty();
+        closeImageEditorModal();
+        renderBooster();
+        showToast('Photo updated (click Publish Changes to save to GitHub)');
+        return;
+      }
+
       if (activeImageTarget.mode === 'about') {
         const u = editorSlides[0] && editorSlides[0].url;
         getAbout(true).photo = (u && !/placehold\.co/i.test(u)) ? u : '';
@@ -5632,7 +6046,7 @@
       if (activeImageTarget.mode === 'banner') {
         siteData.agency.banners = editorSlides
           .filter((sl) => sl.url)
-          .map((sl) => ({ url: sl.url, fit: sl.fit === 'contain' ? 'contain' : 'cover', posX: sl.posX, posY: sl.posY, zoom: sl.zoom }));
+          .map((sl) => ({ url: sl.url, fit: sl.fit === 'contain' ? 'contain' : 'cover', posX: sl.posX, posY: sl.posY, zoom: sl.zoom, link: sl.link || '', linkLabel: sl.linkLabel || '' }));
         markDirty();
         closeImageEditorModal();
         window.renderCoverBanner();
@@ -5901,7 +6315,9 @@
         fit: s.fit === 'contain' ? 'contain' : 'cover',
         posX: s.posX ?? 50,
         posY: s.posY ?? 50,
-        zoom: s.zoom ?? 100
+        zoom: s.zoom ?? 100,
+        link: /^(#|\/|https:\/\/)/.test(String(s.link || '').trim()) ? String(s.link).trim() : '',
+        linkLabel: s.linkLabel || ''
       };
     }
 
@@ -5974,7 +6390,8 @@
         const fit = s.fit === 'contain' ? 'fit-contain' : '';
         const fg = `object-position:${s.posX}% ${s.posY}%; scale:${s.zoom / 100}; transform-origin:${s.posX}% ${s.posY}%;`;
         const err = `this.onerror=null;this.src='${PLACEHOLDER}'`;
-        return `<div class="cover-slide ${fit}" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${slides.length}">
+        const cta = s.link ? `<a class="cover-cta" href="${esc(s.link)}" ${/^https:/.test(s.link) ? 'target="_blank" rel="noopener noreferrer"' : ''}>${esc(s.linkLabel || 'Learn more')} →</a>` : '';
+        return `<div class="cover-slide ${fit}" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${slides.length}" ${s.link ? `data-link="${esc(s.link)}"` : ''}>${cta}
           <img class="bg" src="${src}" alt="" aria-hidden="true" onerror="${err}" />
           <img class="fg" src="${src}" alt="${esc(s.alt)}" style="${fg}" ${i === 0 ? '' : 'loading="lazy"'} onerror="${err}" />
         </div>`;
