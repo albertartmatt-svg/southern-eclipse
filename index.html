@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>southern eclipse — South American Art &amp; Artist Proofs Agency</title>
   <meta name="description" content="Curated Artist Proofs, original card paintings, and private commissions from South America's premier fantasy and TCG illustrators." />
+  <link rel="canonical" href="https://southern-eclipse.albert-artmatt.workers.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="southern eclipse" />
+  <meta property="og:title" content="southern eclipse — South American Art &amp; Artist Proofs" />
+  <meta property="og:description" content="Artist Proof Boosters, original card works and private commissions from South America's illustrators. Worldwide tracked shipping." />
+  <meta property="og:url" content="https://southern-eclipse.albert-artmatt.workers.dev/" />
+  <meta property="og:image" content="https://southern-eclipse.albert-artmatt.workers.dev/images/banner-banner1-2-1795938183590.webp" />
+  <meta property="og:image:alt" content="Southern Eclipse — Artist Proof Boosters, First Series" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="southern eclipse — South American Art &amp; Artist Proofs" />
+  <meta name="twitter:description" content="Artist Proof Boosters, original card works and private commissions from South America's illustrators." />
+  <meta name="twitter:image" content="https://southern-eclipse.albert-artmatt.workers.dev/images/banner-banner1-2-1795938183590.webp" />
 <meta name="google-site-verification" content="6ppgUJMUWSrQYyirwGq62ntXOxQhjR5frGkOiLV47uM" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2311161C'/%3E%3Ccircle cx='20.6' cy='13.7' r='9.1' fill='%23FAFBFD'/%3E%3C/svg%3E" />
   <!-- Google Fonts: Unbounded, Plus Jakarta Sans & JetBrains Mono -->
@@ -573,6 +585,20 @@
     #home-view { display: contents; }
     body.booster-view #home-view { display: none; }
     .cover-slide[data-link] { cursor: pointer; }
+    #about-section, #trust-section { scroll-margin-top: 5rem; }
+    #hero-cta-wrap:not(:empty) { margin-top: 1rem; }
+    .hero-cta { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; padding: .95rem 1.25rem; background: #00BFFF; color: #0C2340; font-family: var(--font-accent); font-weight: 700; font-size: .95rem; letter-spacing: .05em; text-transform: uppercase; text-decoration: none; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,191,255,.55), 0 8px 26px rgba(0,191,255,.38); transition: background-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease; }
+    .hero-cta:hover, .hero-cta:focus-visible { background: #0C2340; color: #00BFFF; transform: translateY(-2px); box-shadow: 0 0 0 1px #00BFFF, 0 10px 30px rgba(0,191,255,.5); outline: none; }
+    @media (min-width: 640px) { .hero-cta { width: auto; display: inline-flex; } }
+    .hdr-link { font-size: .82rem; font-weight: 500; color: #4A5564; text-decoration: none; padding: .35rem .1rem; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; white-space: nowrap; }
+    .hdr-link:hover, .hdr-link:focus-visible { color: #11161C; border-bottom-color: #1B5E48; outline: none; }
+    .hdr-link.is-accent { color: #1B5E48; font-weight: 600; }
+    #nav-panel { box-shadow: 0 14px 28px rgba(17,22,28,.12); }
+    #nav-panel a { display: block; padding: .95rem 1.25rem; font-size: 1rem; font-weight: 500; color: #11161C; text-decoration: none; border-top: 1px solid #DCE2E8; }
+    #nav-panel a:hover, #nav-panel a:focus-visible { background: #F1F4F7; outline: none; }
+    #nav-panel a.is-accent { color: #1B5E48; }
+    .nav-burger { width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #11161C; background: transparent; color: #11161C; }
+    .nav-burger svg { width: 18px; height: 18px; }
     .cover-cta { position: absolute; left: 1.25rem; bottom: 3.4rem; z-index: 6; padding: .7rem 1.2rem; background: #00BFFF; color: #0C2340; font-family: var(--font-accent); font-weight: 700; font-size: .88rem; letter-spacing: .05em; text-transform: uppercase; text-decoration: none; border: 0; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,191,255,.55), 0 8px 26px rgba(0,191,255,.45); transition: opacity .5s ease, background-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease; animation: ctaPulse 2.4s ease-in-out infinite; opacity: 0; visibility: hidden; pointer-events: none; }
     .cover-cta.is-active { opacity: 1; visibility: visible; pointer-events: auto; }
     .cover-cta:hover, .cover-cta:focus-visible { background: #0C2340; color: #00BFFF; transform: translateY(-2px); box-shadow: 0 0 0 1px #00BFFF, 0 10px 30px rgba(0,191,255,.55); animation: none; outline: none; }
@@ -2356,8 +2382,9 @@
         </span>
       </a>
 
-      <div class="flex items-center gap-3">
-        <span class="hidden md:inline-block font-mono text-xs text-[#4A5564]">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <nav id="hdr-nav" class="hidden md:flex items-center gap-5 mr-1" aria-label="Main"></nav>
+        <span class="hidden 2xl:inline-block font-mono text-xs text-[#4A5564]">
           SOUTH AMERICAN ART &amp; ARTIST PROOFS
         </span>
         <span id="hdr-ig"></span>
@@ -2365,8 +2392,12 @@
           class="px-4 py-2 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs sm:text-sm font-medium transition shadow-xs">
           Inquire
         </button>
+        <button type="button" id="nav-burger" class="nav-burger md:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="nav-panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="square" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
       </div>
     </div>
+    <div id="nav-panel" class="hidden md:hidden absolute top-full inset-x-0 bg-[#FAFBFD] border-b border-[#DCE2E8]"></div>
   </header>
 
   <div id="home-view">
@@ -2423,6 +2454,7 @@
           <p id="hero-collector-note" class="text-xs sm:text-sm text-[#4A5564] bg-[#F1F4F7] border border-[#DCE2E8] rounded-xl px-4 py-3 leading-relaxed">
             First Come, First Serve on all listed Artist Proofs &amp; originals. Worldwide tracked shipping directly from South America. Commission slots open selectively per artist.
           </p>
+          <div id="hero-cta-wrap"></div>
         </div>
       </div>
     </div>
@@ -2590,6 +2622,8 @@
             class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE2E8] text-xs sm:text-sm text-[#11161C] focus:outline-none focus:border-[#2E5A78]"></textarea>
         </div>
 
+        <p class="text-[11px] leading-relaxed text-[#4A5564]">We only use your details to answer your message. We reply to general inquiries within 24–48 hours.</p>
+
         <div id="inq-feedback" class="hidden"></div>
 
         <div class="flex items-center justify-end gap-2 pt-1">
@@ -2599,6 +2633,39 @@
           <button type="submit" id="inq-submit-btn" class="px-5 py-2.5 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs sm:text-sm font-semibold transition shadow-xs">
             Send Inquiry
           </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DROP ALERT (Notify me) -->
+  <div id="notify-modal" class="fixed inset-0 z-50 hidden bg-[#11161C]/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="notify-title">
+    <div class="bg-[#FAFBFD] border border-[#DCE2E8] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs text-[#2E5A78]">DROP ALERTS</span>
+          <h3 id="notify-title" class="font-display-lower font-semibold text-xl text-[#11161C] mt-0.5">Be the first to know</h3>
+        </div>
+        <button type="button" onclick="closeNotifyModal()" class="p-1.5 rounded-lg hover:bg-[#F1F4F7] text-[#4A5564]" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="notify-lead" class="text-sm text-[#4A5564] leading-relaxed"></p>
+      <form id="notify-form" class="space-y-3">
+        <input type="hidden" name="access_key" value="9e8db5e7-b092-424a-8713-8239d75d27b4" />
+        <input type="hidden" id="notify-subject" name="subject" value="Drop alert request" />
+        <input type="hidden" id="notify-artist" name="artist" value="" />
+        <input type="checkbox" name="botcheck" class="hidden" style="display:none;" />
+        <div>
+          <label for="notify-email" class="block font-mono text-xs text-[#4A5564] mb-1">Email Address *</label>
+          <input type="email" id="notify-email" name="email" required placeholder="collector@example.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE2E8] text-sm text-[#11161C] focus:outline-none focus:border-[#2E5A78]" />
+        </div>
+        <p class="text-[11px] leading-relaxed text-[#4A5564]">Only used to tell you about new drops. No spam.</p>
+        <div id="notify-feedback" class="hidden"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeNotifyModal()" class="px-4 py-2.5 rounded-xl border border-[#DCE2E8] text-xs font-medium text-[#4A5564]">Close</button>
+          <button type="submit" id="notify-btn" class="px-5 py-2.5 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs sm:text-sm font-semibold transition shadow-xs">Notify me</button>
         </div>
       </form>
     </div>
@@ -2686,6 +2753,25 @@
         <span class="font-mono text-xs font-medium text-[#11161C]">Banner link (optional)</span>
         <input type="text" id="img-ed-link" placeholder="#booster  or  https://…" class="w-full px-3 py-2 rounded-lg border border-[#DCE2E8] bg-white text-xs" />
         <input type="text" id="img-ed-link-label" placeholder="Button text, e.g. First Series →" class="w-full px-3 py-2 rounded-lg border border-[#DCE2E8] bg-white text-xs" />
+      </div>
+      <div id="img-ed-mobile-box" class="hidden p-3.5 rounded-xl bg-[#F1F4F7] border border-[#DCE2E8] space-y-3">
+        <span class="font-mono text-xs font-medium text-[#11161C]">Mobile image (optional, phones only)</span>
+        <div class="flex gap-3 items-start">
+          <div class="w-40 shrink-0 rounded-lg overflow-hidden border border-[#DCE2E8] bg-[#E6ECF2] relative" style="aspect-ratio:16/10">
+            <img id="img-ed-m-preview" alt="" class="w-full h-full" />
+            <span id="img-ed-m-empty" class="absolute inset-0 flex items-center justify-center text-[11px] text-[#4A5564] text-center px-2">Uses the main image</span>
+          </div>
+          <div class="flex-1 space-y-2 min-w-0">
+            <input type="file" id="img-ed-m-file" accept="image/*" class="text-xs w-full" />
+            <button type="button" id="img-ed-m-clear" onclick="clearEditorMobile()" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-medium">Remove mobile image</button>
+            <p id="img-ed-m-info" class="hidden font-mono text-[11px] text-[#4A5564] break-all"></p>
+          </div>
+        </div>
+        <div id="img-ed-m-sliders" class="grid grid-cols-3 gap-3">
+          <div><div class="flex justify-between font-mono text-[11px] text-[#4A5564] mb-1"><span>Mobile X</span><span id="val-m-x">50%</span></div><input type="range" id="range-m-x" min="0" max="100" value="50" oninput="updateEditorMobile()" class="w-full accent-[#2E5A78]" /></div>
+          <div><div class="flex justify-between font-mono text-[11px] text-[#4A5564] mb-1"><span>Mobile Y</span><span id="val-m-y">50%</span></div><input type="range" id="range-m-y" min="0" max="100" value="50" oninput="updateEditorMobile()" class="w-full accent-[#2E5A78]" /></div>
+          <div><div class="flex justify-between font-mono text-[11px] text-[#4A5564] mb-1"><span>Mobile zoom</span><span id="val-m-z">100%</span></div><input type="range" id="range-m-z" min="100" max="300" value="100" oninput="updateEditorMobile()" class="w-full accent-[#2E5A78]" /></div>
+        </div>
       </div>
       <div id="img-ed-framing-controls" class="p-3.5 rounded-xl bg-[#F1F4F7] border border-[#DCE2E8] space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2987,6 +3073,7 @@
     let editorSlides = []; // Working copy of slides in Image Manager Modal
     let editorActiveSlideIdx = 0;
     let stagedUploadsInModal = {}; // { [slideIdx]: { path, base64, previewUrl } }
+    let mobileStaged = {}; // { [path]: { base64, previewUrl } } (banner mobile images)
 
     // Moxfield Pop-up Viewer & Editor State
     let activeMoxfieldView = null; // { artistIdx, collection, itemIdx, artistName, cardTitle, config, parsedCards }
@@ -4260,7 +4347,7 @@
         <p class="sec-kicker" data-placeholder="Kicker" ${editAttrs(`updateAbout('kicker', readEditableText(this))`)}>${escapeHtml(ab.kicker)}</p>
         <h2 class="sec-title" data-placeholder="Title" ${editAttrs(`updateAbout('title', readEditableText(this))`)}>${escapeHtml(ab.title)}</h2>
         <div class="about-grid">
-          <p class="about-text" data-placeholder="Write about the concept…" ${editAttrs(`updateAbout('text', readEditableText(this))`)}>${isEditMode ? editableHtml(ab.text) : formatRichText(ab.text)}</p>
+          <p class="about-text" data-placeholder="Write about the concept…" ${editAttrs(`updateAbout('text', readEditableText(this))`)}>${isEditMode ? editableHtml(ab.text) : formatRichText(String(ab.text || '').replace(/\n{3,}/g, '\n\n'))}</p>
           <aside class="about-card">
             <div>
               <div class="about-photo" ${photoClick}>${photo}</div>
@@ -4442,12 +4529,13 @@
           </div>
         </form>`;
       }
-      const msg = boosterMsg ? `<div class="bp-msg is-${boosterMsg.tone}" role="status">${escapeHtml(boosterMsg.text)}</div>` : '';
+      const msg = boosterMsg ? `<div class="bp-msg is-${boosterMsg.tone}" role="status">${boosterMsg.html ? boosterMsg.html : escapeHtml(boosterMsg.text)}</div>` : '';
       el.innerHTML = `
         <h2 data-placeholder="Form title" ${editAttrs(`updateBoosterForm('title', readEditableText(this))`)}>${escapeHtml(f.title)}</h2>
         ${body}
         ${msg}
         <p class="bp-note" data-placeholder="Note" ${editAttrs(`updateBoosterForm('note', readEditableText(this))`)}>${isEditMode ? editableHtml(f.note) : formatRichText(f.note)}</p>
+        <p class="bp-note">We only use your details to answer this request. General inquiries are answered within 24–48 hours.</p>
       `;
       Object.keys(keep).forEach((id) => { const x = document.getElementById(id); if (x) x.value = keep[id]; });
       if (closed) { /* no form shown */ }
@@ -4460,6 +4548,15 @@
       const b = getBooster(isEditMode);
       const q = parseInt((document.getElementById('bp-qty') || {}).value, 10) || 1;
       t.textContent = `Total: $${(q * (Number(b.price) || 0)).toLocaleString('en-US')} ${b.currency} + shipping`;
+    }
+
+    function boosterThanks(q, email) {
+      const u = igUrl(siteData.agency.instagram) || 'https://www.instagram.com/albert_matt_art/';
+      const l = igLabel(siteData.agency.instagram);
+      return {
+        tone: 'ok',
+        html: `<strong>Thank you! Your request for ${q} pack${q === 1 ? '' : 's'} has been received.</strong><br>We will contact you at ${escapeHtml(email)} within 24 hours to confirm your order. Don't forget to follow us on Instagram: <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;font-weight:600">${escapeHtml(l === 'Instagram' ? '@albert_matt_art' : l)}</a>`
+      };
     }
 
     async function submitBoosterRequest(e) {
@@ -4485,7 +4582,7 @@
             else throw new Error(j.error || 'error');
           } else {
             boosterRequested = typeof j.requested === 'number' ? j.requested : boosterRequested + data.quantity;
-            boosterMsg = { tone: 'ok', text: `Request received: ${data.quantity} pack${data.quantity === 1 ? '' : 's'}. We will write to ${data.email} to confirm.` };
+            boosterMsg = boosterThanks(data.quantity, data.email);
             ['bp-name', 'bp-email', 'bp-country', 'bp-notes'].forEach((id) => { const x = document.getElementById(id); if (x) x.value = ''; });
           }
         } else {
@@ -4500,7 +4597,7 @@
           });
           const j = await res.json();
           if (!j.success) throw new Error('send failed');
-          boosterMsg = { tone: 'ok', text: `Request received: ${data.quantity} pack${data.quantity === 1 ? '' : 's'}. We will write to ${data.email} to confirm.` };
+          boosterMsg = boosterThanks(data.quantity, data.email);
         }
       } catch (err) {
         boosterMsg = { tone: 'err', text: 'We could not send your request. Please try again, or message us on Instagram.' };
@@ -4771,7 +4868,7 @@
             <h2>Never miss a drop</h2>
             ${nextHtml}
           </div>
-          <button type="button" class="drop-btn" onclick="openInquiryModal({ artistName: 'Southern Eclipse Agency', pieceTitle: 'Drop alert request' })">Notify me</button>
+          <button type="button" class="drop-btn" onclick="openNotifyModal('')">Notify me</button>
         </div>
         ${isEditMode ? `<button type="button" class="trust-edit-btn" onclick="toggleDropAlerts()">${shown ? 'Hide this bar from visitors' : 'Bar is hidden from visitors. Click to show it'}</button>` : ''}
       `;
@@ -4828,7 +4925,60 @@
       return `<div class="ig-row">${link}${edit}</div>`;
     }
 
+    // Header navigation (desktop links + mobile burger panel)
+    function renderNav() {
+      const items = [
+        { label: 'How it works', id: 'trust-section' },
+        { label: 'About', id: 'about-section' }
+      ];
+      if (isEditMode || (siteData.booster && siteData.booster.enabled !== false)) {
+        items.push({ label: 'First Series', href: '#booster', accent: true });
+      }
+      const mk = (it, cls) => it.id
+        ? `<a href="#${it.id}" data-nav="${it.id}" class="${cls}">${escapeHtml(it.label)}</a>`
+        : `<a href="${it.href}" data-navlink class="${cls}${it.accent ? ' is-accent' : ''}">${escapeHtml(it.label)}</a>`;
+      const hc = document.getElementById('hero-cta-wrap');
+      if (hc) hc.innerHTML = items.some((it) => it.href === '#booster') ? '<a class="hero-cta" href="#booster" data-navlink>Get your boosters here! →</a>' : '';
+      const d = document.getElementById('hdr-nav');
+      const m = document.getElementById('nav-panel');
+      if (d) d.innerHTML = items.map((it) => mk(it, 'hdr-link' + (it.accent ? ' is-accent' : ''))).join('');
+      if (m) m.innerHTML = items.map((it) => mk(it, it.accent ? 'is-accent' : '')).join('');
+    }
+    function setNavOpen(open) {
+      const p = document.getElementById('nav-panel');
+      const b = document.getElementById('nav-burger');
+      if (!p || !b) return;
+      p.classList.toggle('hidden', !open);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      b.innerHTML = open
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="square" d="M6 6l12 12M18 6L6 18"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="square" d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    }
+    function goToSection(id) {
+      const go = () => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      };
+      if (document.body.classList.contains('booster-view')) {
+        history.pushState(null, '', location.pathname + location.search);
+        applyRoute(false);
+        requestAnimationFrame(() => { go(); setTimeout(go, 450); });
+      } else go();
+    }
+    document.addEventListener('click', (e) => {
+      const burger = e.target.closest('#nav-burger');
+      if (burger) { setNavOpen(document.getElementById('nav-panel').classList.contains('hidden')); return; }
+      const a = e.target.closest('[data-nav]');
+      if (a) { e.preventDefault(); setNavOpen(false); goToSection(a.dataset.nav); return; }
+      if (e.target.closest('[data-navlink]')) { setNavOpen(false); return; }
+      if (!e.target.closest('#nav-panel')) setNavOpen(false);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setNavOpen(false); });
+    window.addEventListener('resize', () => { if (window.innerWidth >= 768) setNavOpen(false); });
+
     function renderAgencyLinks() {
+      renderNav();
       const url = igUrl(siteData.agency.instagram);
       const hdr = document.getElementById('hdr-ig');
       const ftr = document.getElementById('ftr-ig');
@@ -4895,8 +5045,58 @@
 
     function notifyArtist(artistIdx) {
       const artist = siteData.artists[artistIdx];
-      openInquiryModal({ artistName: artist ? artist.name : '', pieceTitle: 'Drop alert request' });
+      openNotifyModal(artist ? artist.name : '');
     }
+    function openNotifyModal(artistName) {
+      const name = artistName || '';
+      document.getElementById('notify-lead').textContent = name
+        ? `Leave your email and we will let you know when ${name} has new pieces available.`
+        : 'Leave your email and we will let you know about new drops.';
+      document.getElementById('notify-artist').value = name || 'Southern Eclipse (all drops)';
+      document.getElementById('notify-subject').value = `Drop alert: ${name || 'Southern Eclipse'}`;
+      const fb = document.getElementById('notify-feedback');
+      fb.classList.add('hidden');
+      document.getElementById('notify-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => { const i = document.getElementById('notify-email'); if (i) i.focus(); }, 50);
+    }
+    function closeNotifyModal() {
+      document.getElementById('notify-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('notify-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const btn = document.getElementById('notify-btn');
+      const fb = document.getElementById('notify-feedback');
+      if (isEditMode) { showToast('Preview only: alerts are disabled in edit mode', 'error'); return; }
+      btn.disabled = true; btn.textContent = 'Sending...'; fb.classList.add('hidden');
+      try {
+        const payload = Object.fromEntries(new FormData(form).entries());
+        const sheetUrl = (siteData.booster && siteData.booster.sheetUrl) || '';
+        let good;
+        if (/^https:\/\//i.test(sheetUrl)) {
+          const res = await fetch(sheetUrl, { method: 'POST', body: JSON.stringify({ type: 'notify', email: payload.email, artist: payload.artist, website: payload.botcheck ? 'bot' : '' }) });
+          good = (await res.json()).ok === true;
+        } else {
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          good = res.ok && data.success;
+        }
+        if (good) {
+          fb.className = 'p-3.5 rounded-xl bg-[#1B5E48]/12 border border-[#1B5E48]/30 text-[#1B5E48] text-xs sm:text-sm font-medium';
+          fb.textContent = "You're on the list! We will email you when there is something new.";
+          form.reset();
+        } else throw new Error('failed');
+      } catch (err) {
+        fb.className = 'p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium';
+        fb.textContent = 'Could not send right now. Please check your connection and try again.';
+      }
+      fb.classList.remove('hidden');
+      btn.disabled = false; btn.textContent = 'Notify me';
+    });
 
     // The sold archive depends on stock data, so refresh it whenever the artists re-render
     const __renderArtistsBase = renderArtists;
@@ -5928,7 +6128,7 @@
         const data = await res.json();
         if (res.ok && data.success) {
           feedback.className = 'p-3.5 rounded-xl bg-[#1B5E48]/12 border border-[#1B5E48]/30 text-[#1B5E48] text-xs sm:text-sm font-medium';
-          feedback.textContent = 'Inquiry sent! Southern Eclipse will reply shortly with availability and shipping details.';
+          feedback.textContent = 'Inquiry sent! Southern Eclipse will reply within 24–48 hours with availability and shipping details.';
           feedback.classList.remove('hidden');
           form.reset();
         } else {
@@ -6099,6 +6299,7 @@
     function openImageEditorModal(mode, artistIdx, collection = null, itemIdx = null) {
       activeImageTarget = { mode, artistIdx, collection, itemIdx };
       stagedUploadsInModal = {};
+      mobileStaged = {};
 
       const carouselBar = document.getElementById('img-ed-carousel-bar');
       const framingBox = document.getElementById('img-ed-framing-controls');
@@ -6109,7 +6310,7 @@
       document.getElementById('img-ed-title').textContent = isBanner ? 'Cover Banner Photos & Framing' : isShipping ? 'Packaging Photos & Framing' : mode === 'about' ? 'About Photo' : mode === 'booster' ? 'First Series Photo' : 'Card Photos & Framing';
 
       if (isBanner) {
-        editorSlides = window.getCoverSlides().map((s) => ({ url: s.url, fit: s.fit, posX: s.posX, posY: s.posY, zoom: s.zoom, link: s.link || '', linkLabel: s.linkLabel || '' }));
+        editorSlides = window.getCoverSlides().map((s) => ({ url: s.url, fit: s.fit, posX: s.posX, posY: s.posY, zoom: s.zoom, link: s.link || '', linkLabel: s.linkLabel || '', mUrl: s.mUrl || '', mPosX: s.mPosX, mPosY: s.mPosY, mZoom: s.mZoom }));
         if (!editorSlides.length) {
           editorSlides = [{ url: 'https://placehold.co/2400x900/DCE2E8/4A5564?text=New+Banner+Image', fit: 'cover', posX: 50, posY: 50, zoom: 100 }];
         }
@@ -6175,6 +6376,7 @@
       activeImageTarget = null;
       editorSlides = [];
       stagedUploadsInModal = {};
+      mobileStaged = {};
     }
 
     function syncImageEditorView() {
@@ -6193,6 +6395,26 @@
       if (isBannerMode) {
         document.getElementById('img-ed-link').value = slide.link || '';
         document.getElementById('img-ed-link-label').value = slide.linkLabel || '';
+      }
+      const mBox = document.getElementById('img-ed-mobile-box');
+      mBox.classList.toggle('hidden', !isBannerMode);
+      if (isBannerMode) {
+        const has = !!slide.mUrl;
+        const mImg = document.getElementById('img-ed-m-preview');
+        mImg.style.display = has ? '' : 'none';
+        if (has) {
+          mImg.src = (mobileStaged[slide.mUrl] && mobileStaged[slide.mUrl].previewUrl) || resolveImageSrc(slide.mUrl);
+          mImg.style.cssText = getFrameStyle({ fit: 'cover', posX: slide.mPosX ?? 50, posY: slide.mPosY ?? 50, zoom: slide.mZoom ?? 100 });
+        }
+        document.getElementById('img-ed-m-empty').style.display = has ? 'none' : '';
+        document.getElementById('img-ed-m-clear').style.display = has ? '' : 'none';
+        document.getElementById('img-ed-m-sliders').style.display = has ? '' : 'none';
+        document.getElementById('range-m-x').value = slide.mPosX ?? 50;
+        document.getElementById('range-m-y').value = slide.mPosY ?? 50;
+        document.getElementById('range-m-z').value = slide.mZoom ?? 100;
+        document.getElementById('val-m-x').textContent = `${slide.mPosX ?? 50}%`;
+        document.getElementById('val-m-y').textContent = `${slide.mPosY ?? 50}%`;
+        document.getElementById('val-m-z').textContent = `${slide.mZoom ?? 100}%`;
       }
       document.getElementById('img-ed-slide-count').textContent = `Photo ${editorActiveSlideIdx + 1} of ${editorSlides.length}`;
       document.getElementById('img-ed-del-slide').disabled = editorSlides.length <= 1;
@@ -6240,10 +6462,59 @@
       }
     });
 
+    function updateEditorMobile() {
+      const s = editorSlides[editorActiveSlideIdx];
+      if (!s) return;
+      s.mPosX = Number(document.getElementById('range-m-x').value);
+      s.mPosY = Number(document.getElementById('range-m-y').value);
+      s.mZoom = Number(document.getElementById('range-m-z').value);
+      syncImageEditorView();
+    }
+    function clearEditorMobile() {
+      const s = editorSlides[editorActiveSlideIdx];
+      if (!s) return;
+      s.mUrl = ''; s.mPosX = 50; s.mPosY = 50; s.mZoom = 100;
+      document.getElementById('img-ed-m-file').value = '';
+      document.getElementById('img-ed-m-info').classList.add('hidden');
+      syncImageEditorView();
+    }
+    document.getElementById('img-ed-m-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      const slide = editorSlides[editorActiveSlideIdx];
+      if (!file || !slide) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1600;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/webp', 0.86);
+          const path = `images/banner-mobile-${slugify(file.name.replace(/\.[^.]+$/, ''))}-${Date.now()}.webp`;
+          mobileStaged[path] = { base64: dataUrl.split(',')[1], previewUrl: dataUrl };
+          slide.mUrl = path; slide.mPosX = 50; slide.mPosY = 50; slide.mZoom = 100;
+          syncImageEditorView();
+          const info = document.getElementById('img-ed-m-info');
+          info.textContent = `Ready: ${path} (${w}×${h}px · ~${Math.round((mobileStaged[path].base64.length * 3) / 4 / 1024)} KB .webp)`;
+          info.classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
     function selectEditorSlide(idx) {
       editorActiveSlideIdx = idx;
       document.getElementById('img-ed-file').value = '';
       document.getElementById('img-ed-file-info').classList.add('hidden');
+      document.getElementById('img-ed-m-file').value = '';
+      document.getElementById('img-ed-m-info').classList.add('hidden');
       syncImageEditorView();
     }
 
@@ -6365,6 +6636,9 @@
     function applyImageChange() {
       if (!activeImageTarget) return;
 
+      Object.entries(mobileStaged).forEach(([path, up]) => {
+        if (editorSlides.some((s) => s.mUrl === path)) pendingUploads[path] = { base64: up.base64, previewUrl: up.previewUrl };
+      });
       Object.values(stagedUploadsInModal).forEach((up) => {
         pendingUploads[up.path] = {
           base64: up.base64,
@@ -6414,7 +6688,7 @@
       if (activeImageTarget.mode === 'banner') {
         siteData.agency.banners = editorSlides
           .filter((sl) => sl.url)
-          .map((sl) => ({ url: sl.url, fit: sl.fit === 'contain' ? 'contain' : 'cover', posX: sl.posX, posY: sl.posY, zoom: sl.zoom, link: sl.link || '', linkLabel: sl.linkLabel || '' }));
+          .map((sl) => ({ url: sl.url, fit: sl.fit === 'contain' ? 'contain' : 'cover', posX: sl.posX, posY: sl.posY, zoom: sl.zoom, link: sl.link || '', linkLabel: sl.linkLabel || '', ...(sl.mUrl ? { mUrl: sl.mUrl, mPosX: sl.mPosX ?? 50, mPosY: sl.mPosY ?? 50, mZoom: sl.mZoom ?? 100 } : {}) }));
         markDirty();
         closeImageEditorModal();
         window.renderCoverBanner();
@@ -6673,6 +6947,7 @@
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     const PLACEHOLDER = 'https://placehold.co/2400x900/DCE2E8/4A5564?text=Banner+Image';
 
+    const MOBILE_MQ = window.matchMedia('(max-width: 639px)');
     let slides = [], slideEls = [], barEls = [];
     let idx = 0, timer = null, remaining = BANNER_INTERVAL_MS, startedAt = 0, paused = false;
 
@@ -6685,7 +6960,11 @@
         posY: s.posY ?? 50,
         zoom: s.zoom ?? 100,
         link: /^(#|\/|https:\/\/)/.test(String(s.link || '').trim()) ? String(s.link).trim() : '',
-        linkLabel: s.linkLabel || ''
+        linkLabel: s.linkLabel || '',
+        mUrl: s.mUrl || '',
+        mPosX: s.mPosX ?? 50,
+        mPosY: s.mPosY ?? 50,
+        mZoom: s.mZoom ?? 100
       };
     }
 
@@ -6755,9 +7034,11 @@
       root.style.setProperty('--cover-ms', BANNER_INTERVAL_MS + 'ms');
 
       stage.innerHTML = slides.map((s, i) => {
-        const src = esc(resolveImageSrc(s.url));
+        const mob = MOBILE_MQ.matches && s.mUrl;
+        const src = esc(resolveImageSrc(mob ? s.mUrl : s.url));
         const fit = s.fit === 'contain' ? 'fit-contain' : '';
-        const fg = `object-position:${s.posX}% ${s.posY}%; scale:${s.zoom / 100}; transform-origin:${s.posX}% ${s.posY}%;`;
+        const px = mob ? s.mPosX : s.posX, py = mob ? s.mPosY : s.posY, pz = mob ? s.mZoom : s.zoom;
+        const fg = `object-position:${px}% ${py}%; scale:${pz / 100}; transform-origin:${px}% ${py}%;`;
         const err = `this.onerror=null;this.src='${PLACEHOLDER}'`;
         return `<div class="cover-slide ${fit}" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${slides.length}">
           <img class="bg" src="${src}" alt="" aria-hidden="true" onerror="${err}" />
@@ -6781,6 +7062,8 @@
       show(0);
     }
     window.renderCoverBanner = render;
+    const onMq = () => { if (slides.some((s) => s.mUrl)) { const k = idx; render(); show(k); } };
+    if (MOBILE_MQ.addEventListener) MOBILE_MQ.addEventListener('change', onMq); else MOBILE_MQ.addListener(onMq);
 
     // Controls (attached once)
     document.getElementById('cover-prev').addEventListener('click', () => show(idx - 1));
