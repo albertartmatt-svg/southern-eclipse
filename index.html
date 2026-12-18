@@ -621,6 +621,34 @@
     .about-mail { display: inline-block; margin-top: .6rem; font-family: var(--font-accent); font-size: .8rem; color: var(--ink-primary); text-decoration: none; border-bottom: 1px solid currentColor; }
     .about-mail:hover { color: var(--accent-glacial); }
     .mail-link { color: inherit; text-decoration: underline; font-weight: 600; }
+    .merch-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; border: 1px solid #DCE2E8; background: #fff; padding: 1rem; }
+    @media (min-width: 640px) { .merch-card { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); align-items: center; padding: 1.25rem; gap: 1.75rem; } }
+    .merch-img { display: block; width: 100%; height: auto; border: 1px solid #DCE2E8; background: #F1F4F7; }
+    .merch-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .6rem; }
+    .merch-tag { font-family: var(--font-accent); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; padding: .22rem .55rem; background: #0C2340; color: #00BFFF; }
+    .merch-tag.is-price { background: #F1F4F7; color: #11161C; border: 1px solid #DCE2E8; }
+    .merch-title { font-size: 1.35rem; font-weight: 700; line-height: 1.2; margin: 0 0 .4rem; color: #11161C; }
+    .merch-text { font-size: .9rem; line-height: 1.55; color: #4A5564; margin: 0 0 1rem; }
+    .merch-btn { display: inline-block; padding: .65rem 1.1rem; background: #00BFFF; color: #0C2340; font-family: var(--font-accent); font-weight: 700; font-size: .8rem; letter-spacing: .05em; text-transform: uppercase; border: 0; border-radius: 2px; cursor: pointer; transition: background-color .2s, color .2s; }
+    .merch-btn:hover, .merch-btn:focus-visible { background: #0C2340; color: #00BFFF; outline: none; }
+    .merch-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; margin: 0 0 .5rem; font-size: .8rem; }
+    #soon-section { scroll-margin-top: 5rem; }
+    .soon { max-width: 80rem; margin: 3rem auto 0; padding: 0 1rem; }
+    @media (min-width: 640px) { .soon { padding: 0 1.5rem; } }
+    .soon-band { background: #0C2340; color: #fff; text-align: center; padding: 2.2rem 1.25rem; border-radius: 2px; }
+    .soon-kicker { display: inline-flex; align-items: center; gap: .6rem; font-family: var(--font-accent); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: #00BFFF; margin: 0 0 .5rem; }
+    .soon-kicker svg { width: 22px; height: 22px; }
+    .soon-title { font-family: var(--font-display, inherit); font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; line-height: 1.1; margin: 0 0 .5rem; color: #fff; }
+    .soon-text { font-size: .95rem; line-height: 1.55; color: #B7C4D6; max-width: 34rem; margin: 0 auto 1.4rem; }
+    .soon-slots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 7.5rem); justify-content: center; gap: .75rem; margin: 0 auto 1.5rem; }
+    .soon-slot { aspect-ratio: 5 / 7; border: 1px dashed #3B5578; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; }
+    .soon-slot b { font-family: var(--font-accent); font-size: 1.6rem; color: #00BFFF; font-weight: 700; line-height: 1; }
+    .soon-slot span { font-family: var(--font-accent); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: #8FA3BD; }
+    .soon-btn { display: inline-block; padding: .7rem 1.2rem; background: #00BFFF; color: #0C2340; font-family: var(--font-accent); font-weight: 700; font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; border: 0; border-radius: 2px; cursor: pointer; transition: background-color .2s, color .2s, box-shadow .2s; }
+    .soon-btn:hover, .soon-btn:focus-visible { background: #fff; color: #0C2340; outline: none; box-shadow: 0 0 0 1px #00BFFF; }
+    .soon-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: .6rem .8rem; margin: 0 0 .6rem; background: #fff; border: 1px dashed #A9B6C6; font-size: .8rem; color: #11161C; }
+    .soon-tools select { border: 1px solid #DCE2E8; padding: .15rem .3rem; background: #fff; }
+    .soon.is-off .soon-band { opacity: .45; }
     .booster-page { width: 100%; }
     .bp-wrap { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
     @media (min-width: 640px) { .bp-wrap { padding: 2rem 1.5rem 4rem; } }
@@ -1058,6 +1086,15 @@
       "specialty": "Concept artist · Mythic Characters & possible Phyrexian",
       "bio": "Coast-based illustrator combining digital texture with high-contrast compositions for premier tabletop and TCG worlds. Has worked for: Magic: The Gathering, Neuroscape, Rush of IKORR, and more",
       "avatar": "images/wero-screenshot-16-1795920240950.webp",
+      "merch": {
+        "enabled": true,
+        "tag": "Merch",
+        "title": "Wero Gallo playmat",
+        "text": "The most requested piece, now in the works.",
+        "price": "Price soon to be announced",
+        "button": "Notify me when it's available",
+        "image": "images/wero-playmat.webp"
+      },
       "sectionOrder": [
         "stock",
         "commissions",
@@ -2532,6 +2569,7 @@
     <section id="about-section" class="about" aria-label="About southern eclipse"></section>
     <section id="trust-section" class="trust" aria-label="How it works"></section>
     <section id="drop-alerts" aria-label="Drop alerts"></section>
+    <section id="soon-section" class="soon" aria-label="More artists coming soon" hidden></section>
   </div>
   </div><!-- /home-view -->
 
@@ -3559,6 +3597,45 @@
       markDirty();
     }
 
+    function updateMerch(idx, field, value) {
+      const a = siteData.artists[idx]; if (!a || !a.merch) return;
+      a.merch[field] = value; markDirty();
+    }
+    function addArtistMerch(idx) {
+      const a = siteData.artists[idx]; if (!a || a.merch) return;
+      a.merch = { enabled: true, tag: 'Merch', title: a.name + ' merch', text: 'Describe the product here.', price: 'Price soon to be announced', button: "Notify me when it's available", image: '' };
+      markDirty(); renderArtists();
+    }
+    function removeArtistMerch(idx) {
+      const a = siteData.artists[idx]; if (!a || !a.merch) return;
+      if (!confirm('Remove the merch block for ' + a.name + '?')) return;
+      delete a.merch; markDirty(); renderArtists();
+    }
+    function toggleMerch(idx, on) { updateMerch(idx, 'enabled', on); renderArtists(); }
+    function renderArtistMerch(artist, idx) {
+      const m = artist.merch;
+      if (!m) {
+        return isEditMode ? `<div class="merch-tools"><button type="button" class="px-3 py-1.5 rounded-xl bg-[#2E5A78] hover:bg-[#244861] text-white text-xs font-medium transition" onclick="addArtistMerch(${idx})">+ Add merch block</button></div>` : '';
+      }
+      if (m.enabled === false && !isEditMode) return '';
+      const ed = (f) => isEditMode ? `data-placeholder="${f}" ${editAttrs(`updateMerch(${idx}, '${f}', readEditableText(this))`)}` : '';
+      const tools = isEditMode ? `<div class="merch-tools">
+          <label><input type="checkbox" ${m.enabled !== false ? 'checked' : ''} onchange="toggleMerch(${idx}, this.checked)" /> Visible to visitors</label>
+          <button type="button" class="px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-medium" onclick="removeArtistMerch(${idx})">Remove merch block</button>
+        </div>` : '';
+      const img = m.image ? `<img class="merch-img" src="${escapeHtml(resolveImageSrc(m.image))}" alt="${escapeHtml(m.title)}" loading="lazy" onerror="this.style.display='none'" />` : '';
+      const notifyName = String(m.title || artist.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      return `<div style="${isEditMode && m.enabled === false ? 'opacity:.5' : ''}">${tools}
+        <div class="merch-card">
+          <div>${img}</div>
+          <div>
+            <div class="merch-tags"><span class="merch-tag" ${ed('tag')}>${escapeHtml(m.tag)}</span><span class="merch-tag is-price" ${ed('price')}>${escapeHtml(m.price)}</span></div>
+            <h3 class="merch-title" ${ed('title')}>${escapeHtml(m.title)}</h3>
+            <p class="merch-text" ${ed('text')}>${escapeHtml(m.text)}</p>
+            <button type="button" class="merch-btn" ${isEditMode ? '' : `onclick="openNotifyModal('${escapeHtml(notifyName)}', 'merch')"`}><span ${ed('button')}>${escapeHtml(m.button)}</span></button>
+          </div>
+        </div></div>`;
+    }
     function renderArtists() {
       const container = document.getElementById('artists-container');
       lightboxItems = [];
@@ -3961,6 +4038,7 @@
             </div>
 
             ${sectionsHtml}
+            ${renderArtistMerch(artist, artistIdx)}
           </section>
         `;
       }).join('');
@@ -3979,6 +4057,7 @@
       renderTrust();
       renderDropAlerts();
       renderAbout();
+      renderSoon();
       renderFooter();
       renderAgencyLinks();
       renderBoosterLinks();
@@ -4365,6 +4444,51 @@
       }
       Object.keys(ABOUT_DEFAULTS).forEach((k) => { if (ag.about[k] === undefined) ag.about[k] = ABOUT_DEFAULTS[k]; });
       return ag.about;
+    }
+    const SOON_DEFAULTS = {
+      enabled: true,
+      kicker: 'Next eclipse',
+      title: 'More artists coming soon',
+      text: 'New names from South America join the roster very soon. Leave your email and be the first to know.',
+      slots: 3,
+      button: 'Notify me when they drop'
+    };
+    function getSoon(forEdit) {
+      const ag = siteData.agency;
+      if (!ag.soon) {
+        if (!forEdit) return SOON_DEFAULTS;
+        ag.soon = JSON.parse(JSON.stringify(SOON_DEFAULTS));
+      }
+      Object.keys(SOON_DEFAULTS).forEach((k) => { if (ag.soon[k] === undefined) ag.soon[k] = SOON_DEFAULTS[k]; });
+      return ag.soon;
+    }
+    function updateSoon(field, value) {
+      getSoon(true)[field] = value;
+      markDirty();
+    }
+    function renderSoon() {
+      const el = document.getElementById('soon-section');
+      if (!el) return;
+      const s = getSoon(isEditMode);
+      const visible = isEditMode || s.enabled !== false;
+      el.hidden = !visible;
+      if (!visible) { el.innerHTML = ''; return; }
+      const n = Math.max(0, Math.min(6, parseInt(s.slots, 10) || 0));
+      const slots = Array.from({ length: n }, () => '<div class="soon-slot"><b>?</b><span>Soon</span></div>').join('');
+      const ed = (f) => isEditMode ? `data-placeholder="${f}" ${editAttrs(`updateSoon('${f}', readEditableText(this))`)}` : '';
+      const tools = isEditMode ? `<div class="soon-tools">
+          <label><input type="checkbox" ${s.enabled !== false ? 'checked' : ''} onchange="updateSoon('enabled', this.checked); renderSoon()" /> Visible to visitors</label>
+          <label>Empty slots <select onchange="updateSoon('slots', parseInt(this.value, 10)); renderSoon()">${[0,1,2,3,4,5,6].map((i) => `<option value="${i}" ${i === n ? 'selected' : ''}>${i}</option>`).join('')}</select></label>
+        </div>` : '';
+      el.className = 'soon' + (isEditMode && s.enabled === false ? ' is-off' : '');
+      el.innerHTML = `${tools}
+        <div class="soon-band">
+          <p class="soon-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><circle cx="15" cy="10" r="8.4" fill="#0C2340"/></svg><span ${ed('kicker')}>${escapeHtml(s.kicker)}</span></p>
+          <h2 class="soon-title" ${ed('title')}>${escapeHtml(s.title)}</h2>
+          <p class="soon-text" ${ed('text')}>${escapeHtml(s.text)}</p>
+          ${n ? `<div class="soon-slots" aria-hidden="true">${slots}</div>` : ''}
+          <button type="button" class="soon-btn" ${isEditMode ? '' : `onclick="openNotifyModal('New artists')"`}><span ${ed('button')}>${escapeHtml(s.button)}</span></button>
+        </div>`;
     }
     function updateAbout(field, value) {
       getAbout(true)[field] = value;
@@ -5105,9 +5229,13 @@
       const artist = siteData.artists[artistIdx];
       openNotifyModal(artist ? artist.name : '');
     }
-    function openNotifyModal(artistName) {
+    function openNotifyModal(artistName, mode) {
       const name = artistName || '';
-      document.getElementById('notify-lead').textContent = name
+      document.getElementById('notify-lead').textContent = mode === 'merch'
+        ? `Leave your email and we will let you know as soon as ${name} is available.`
+        : name === 'New artists'
+        ? 'Leave your email and we will let you know as soon as the new artists join.'
+        : name
         ? `Leave your email and we will let you know when ${name} has new pieces available.`
         : 'Leave your email and we will let you know about new drops.';
       document.getElementById('notify-artist').value = name || 'Southern Eclipse (all drops)';
