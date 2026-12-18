@@ -3623,7 +3623,10 @@
           <label><input type="checkbox" ${m.enabled !== false ? 'checked' : ''} onchange="toggleMerch(${idx}, this.checked)" /> Visible to visitors</label>
           <button type="button" class="px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-medium" onclick="removeArtistMerch(${idx})">Remove merch block</button>
         </div>` : '';
-      const img = m.image ? `<img class="merch-img" src="${escapeHtml(resolveImageSrc(m.image))}" alt="${escapeHtml(m.title)}" loading="lazy" onerror="this.style.display='none'" />` : '';
+      const imgTag = m.image ? `<img class="merch-img" src="${escapeHtml(resolveImageSrc(m.image))}" alt="${escapeHtml(m.title)}" loading="lazy" onerror="this.style.display='none'" />` : '';
+      const img = isEditMode
+        ? `${imgTag}<button type="button" class="trust-edit-btn" style="margin-top:.5rem" onclick="openImageEditorModal('merch', ${idx})">${m.image ? '✎ Change photo' : '+ Add photo'}</button>`
+        : imgTag;
       const notifyName = String(m.title || artist.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
       return `<div style="${isEditMode && m.enabled === false ? 'opacity:.5' : ''}">${tools}
         <div class="merch-card">
@@ -6493,7 +6496,7 @@
       const isBanner = mode === 'banner';
       const isShipping = mode === 'shipping';
       document.getElementById('img-ed-preview-box').style.aspectRatio = isBanner ? '21 / 9' : '';
-      document.getElementById('img-ed-title').textContent = isBanner ? 'Cover Banner Photos & Framing' : isShipping ? 'Packaging Photos & Framing' : mode === 'about' ? 'About Photo' : mode === 'booster' ? 'First Series Photo' : 'Card Photos & Framing';
+      document.getElementById('img-ed-title').textContent = isBanner ? 'Cover Banner Photos & Framing' : isShipping ? 'Packaging Photos & Framing' : mode === 'about' ? 'About Photo' : mode === 'booster' ? 'First Series Photo' : mode === 'merch' ? 'Merch Photo' : 'Card Photos & Framing';
 
       if (isBanner) {
         editorSlides = window.getCoverSlides().map((s) => ({ url: s.url, fit: s.fit, posX: s.posX, posY: s.posY, zoom: s.zoom, link: s.link || '', linkLabel: s.linkLabel || '', mUrl: s.mUrl || '', mPosX: s.mPosX, mPosY: s.mPosY, mZoom: s.mZoom }));
@@ -6523,6 +6526,12 @@
           carouselBar.classList.remove('hidden');
         }
         editorActiveSlideIdx = 0;
+        framingBox.classList.add('hidden');
+      } else if (mode === 'merch') {
+        const mm = (siteData.artists[artistIdx] && siteData.artists[artistIdx].merch) || {};
+        editorSlides = [{ url: mm.image || 'https://placehold.co/800x600/DCE2E8/4A5564?text=Merch+Photo', fit: 'cover', posX: 50, posY: 50, zoom: 100 }];
+        editorActiveSlideIdx = 0;
+        carouselBar.classList.add('hidden');
         framingBox.classList.add('hidden');
       } else if (mode === 'about') {
         editorSlides = [{
@@ -6796,7 +6805,7 @@
           const webpDataUrl = canvas.toDataURL('image/webp', 0.86);
           const rawBase64 = webpDataUrl.split(',')[1];
 
-          const artistSlug = activeImageTarget.mode === 'banner' ? 'banner' : activeImageTarget.mode === 'shipping' ? 'shipping' : activeImageTarget.mode === 'about' ? 'about' : activeImageTarget.mode === 'booster' ? 'first-series' : slugify(siteData.artists[activeImageTarget.artistIdx].id);
+          const artistSlug = activeImageTarget.mode === 'banner' ? 'banner' : activeImageTarget.mode === 'shipping' ? 'shipping' : activeImageTarget.mode === 'about' ? 'about' : activeImageTarget.mode === 'booster' ? 'first-series' : activeImageTarget.mode === 'merch' ? 'merch-' + slugify(siteData.artists[activeImageTarget.artistIdx].id) : slugify(siteData.artists[activeImageTarget.artistIdx].id);
           const baseName = slugify(file.name.replace(/\.[^.]+$/, ''));
           const targetPath = `images/${artistSlug}-${baseName}-${Date.now()}.webp`;
 
@@ -6858,6 +6867,17 @@
         closeImageEditorModal();
         renderBooster();
         showToast('Photo updated (click Publish Changes to save to GitHub)');
+        return;
+      }
+
+      if (activeImageTarget.mode === 'merch') {
+        const mm = siteData.artists[activeImageTarget.artistIdx] && siteData.artists[activeImageTarget.artistIdx].merch;
+        const u = editorSlides[0] && editorSlides[0].url;
+        if (mm) mm.image = (u && !/placehold\.co/i.test(u)) ? u : '';
+        markDirty();
+        closeImageEditorModal();
+        renderArtists();
+        showToast('Merch photo updated (click Publish Changes to save to GitHub)');
         return;
       }
 
