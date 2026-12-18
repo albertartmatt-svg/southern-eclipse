@@ -605,6 +605,22 @@
     @keyframes ctaPulse { 0%, 100% { box-shadow: 0 0 0 1px rgba(0,191,255,.55), 0 8px 26px rgba(0,191,255,.40); } 50% { box-shadow: 0 0 0 1px rgba(0,191,255,.9), 0 8px 34px rgba(0,191,255,.75); } }
     @media (prefers-reduced-motion: reduce) { .cover-cta { animation: none; } }
     @media (max-width: 639px) { .cover-cta { top: .6rem; bottom: auto; left: .6rem; padding: .4rem .7rem; font-size: .66rem; letter-spacing: .04em; box-shadow: 0 0 0 1px rgba(0,191,255,.55), 0 4px 14px rgba(0,191,255,.45); } }
+    #cover-stock { position: absolute; left: 1.25rem; bottom: 6.5rem; z-index: 6; min-width: 11.5rem; padding: .5rem .75rem .6rem; background: rgba(12,35,64,.82); color: #fff; font-family: var(--font-accent); border-left: 3px solid #00BFFF; border-radius: 2px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s ease; }
+    #cover-stock.is-active { opacity: 1; visibility: visible; }
+    #cover-stock .cs-t { font-size: .74rem; letter-spacing: .05em; text-transform: uppercase; line-height: 1.2; white-space: nowrap; }
+    #cover-stock .cs-t b { color: #00BFFF; font-size: 1.05rem; }
+    #cover-stock .cs-bar { display: block; height: 3px; margin-top: .4rem; background: rgba(255,255,255,.25); }
+    #cover-stock .cs-bar i { display: block; height: 100%; background: #00BFFF; }
+    #cover-stock.is-low { border-left-color: #FF5A5F; }
+    #cover-stock.is-low .cs-t b { color: #FF5A5F; }
+    #cover-stock.is-low .cs-bar i { background: #FF5A5F; }
+    #cover-stock.is-out { border-left-color: #8A94A3; }
+    #cover-stock.is-out .cs-t b { color: #C9D0DA; }
+    .cover-cta.is-soldout { background: #6B7785; color: #fff; box-shadow: none; animation: none; }
+    @media (max-width: 639px) { #cover-stock { left: .6rem; bottom: 2.6rem; min-width: 0; padding: .35rem .6rem .45rem; } #cover-stock .cs-t { font-size: .62rem; } #cover-stock .cs-t b { font-size: .8rem; } }
+    .about-mail { display: inline-block; margin-top: .6rem; font-family: var(--font-accent); font-size: .8rem; color: var(--ink-primary); text-decoration: none; border-bottom: 1px solid currentColor; }
+    .about-mail:hover { color: var(--accent-glacial); }
+    .mail-link { color: inherit; text-decoration: underline; font-weight: 600; }
     .booster-page { width: 100%; }
     .bp-wrap { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
     @media (min-width: 640px) { .bp-wrap { padding: 2rem 1.5rem 4rem; } }
@@ -2433,6 +2449,7 @@
     </button>
     <div class="cover-scrim"></div>
     <div id="cover-ctas"></div>
+    <div id="cover-stock" aria-live="polite"></div>
     <div class="cover-ui">
       <div class="cover-ui-inner">
         <div class="cover-bars" id="cover-bars"></div>
@@ -2535,6 +2552,7 @@
         <span id="ftr-booster"></span>
         <span id="footer-shipping" class="font-mono text-xs text-[#4A5564]">Worldwide Tracked Shipping · WISE / PayPal / Wire</span>
         <span id="ftr-ig"></span>
+        <a href="mailto:cris@southerneclipse.art" class="font-mono text-xs text-[#11161C] underline underline-offset-2 hover:text-[#2E5A78]">cris@southerneclipse.art</a>
         <button type="button" onclick="openInquiryModal({ artistName: 'Southern Eclipse Agency', pieceTitle: 'Agency & Shipping Question' })"
           class="px-4 py-2 rounded-xl bg-[#11161C] hover:bg-[#2E5A78] text-white text-xs font-medium transition">
           Contact Agency
@@ -2641,7 +2659,7 @@
             class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE2E8] text-xs sm:text-sm text-[#11161C] focus:outline-none focus:border-[#2E5A78]"></textarea>
         </div>
 
-        <p class="text-[11px] leading-relaxed text-[#4A5564]">We only use your details to answer your message. We reply to general inquiries within 24–48 hours.</p>
+        <p class="text-[11px] leading-relaxed text-[#4A5564]">We only use your details to answer your message. We reply to general inquiries within 24–48 hours. You can also write to <a href="mailto:cris@southerneclipse.art" class="underline font-semibold">cris@southerneclipse.art</a>.</p>
 
         <div id="inq-feedback" class="hidden"></div>
 
@@ -4380,6 +4398,7 @@
                 ${ig}
                 <button type="button" class="about-contact" onclick="openInquiryModal({ artistName: 'Southern Eclipse Agency', pieceTitle: 'General Question' })">Contact</button>
               </div>
+              <a class="about-mail" href="mailto:${CONTACT_EMAIL}">&#9993;&nbsp; ${CONTACT_EMAIL}</a>
             </div>
           </aside>
         </div>
@@ -4495,6 +4514,7 @@
         if (j && typeof j.requested === 'number') {
           boosterRequested = j.requested; boosterCountLoaded = true;
           renderBoosterTop(); renderBoosterBuy();
+          if (window.renderCoverStock) window.renderCoverStock();
         }
       } catch (e) { /* keep manual stock */ }
     }
@@ -4564,6 +4584,7 @@
         ${msg}
         <p class="bp-note" data-placeholder="Note" ${editAttrs(`updateBoosterForm('note', readEditableText(this))`)}>${isEditMode ? editableHtml(f.note) : formatRichText(f.note)}</p>
         <p class="bp-note">We only use your details to answer this request. General inquiries are answered within 24–48 hours.</p>
+        <p class="bp-note">Questions about your order? Write to ${mailLink()}.</p>
       `;
       Object.keys(keep).forEach((id) => { const x = document.getElementById(id); if (x) x.value = keep[id]; });
       if (closed) { /* no form shown */ }
@@ -4587,7 +4608,7 @@
       const l = igLabel(siteData.agency.instagram);
       return {
         tone: 'ok',
-        html: `<strong>Thank you! Your request for ${q} pack${q === 1 ? '' : 's'} has been received.</strong><br>We will contact you at ${escapeHtml(email)} within 24 hours to confirm your order. Don't forget to follow us on Instagram: <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;font-weight:600">${escapeHtml(l === 'Instagram' ? '@albert_matt_art' : l)}</a>`
+        html: `<strong>Thank you! Your request for ${q} pack${q === 1 ? '' : 's'} has been received.</strong><br>We will contact you at ${escapeHtml(email)} within 24 hours to confirm your order. Don't forget to follow us on Instagram: <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;font-weight:600">${escapeHtml(l === 'Instagram' ? '@albert_matt_art' : l)}</a><br>Questions? Write to ${mailLink()}.`
       };
     }
 
@@ -4924,6 +4945,8 @@
     // -----------------------------------------------------------------------
     // Instagram links: agency (header + footer) and one per artist
     // -----------------------------------------------------------------------
+    const CONTACT_EMAIL = 'cris@southerneclipse.art';
+    const mailLink = (cls) => `<a class="${cls || 'mail-link'}" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
     const IG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>';
 
     function igHandle(raw) {
@@ -7028,6 +7051,7 @@
       idx = (n + slides.length) % slides.length;
       slideEls.forEach((el, i) => el.classList.toggle('is-active', i === idx));
       document.querySelectorAll('#cover-ctas .cover-cta').forEach((a) => a.classList.toggle('is-active', Number(a.dataset.i) === idx));
+      renderCoverStock();
       barEls.forEach((el, i) => {
         el.classList.remove('is-current', 'is-done');
         void el.offsetWidth; // restart the fill animation
@@ -7097,6 +7121,39 @@
       show(0);
     }
     window.renderCoverBanner = render;
+
+    // Stock counter (only on slides that link to the First Series page)
+    const stockEl = document.getElementById('cover-stock');
+    function renderCoverStock() {
+      if (!stockEl) return;
+      const cur = slides[idx];
+      let ok = !!(cur && /^#booster/.test(cur.link || ''));
+      let html = '', cls = '', soldOut = false;
+      try {
+        const bs = (typeof boosterState === 'function') ? boosterState() : null;
+        const pub = isEditMode || (siteData.booster && siteData.booster.enabled !== false);
+        const loaded = !bs || !bs.b.sheetUrl || boosterCountLoaded;
+        if (!bs || !pub || !loaded) ok = false;
+        else if (bs.notYet) { html = `<span class="cs-t">Opens <b>${esc(boosterOpensLabel(bs.b))}</b></span>`; }
+        else if (bs.soldOut) { soldOut = true; cls = 'is-out'; html = `<span class="cs-t"><b>Sold out</b></span><span class="cs-bar"><i style="width:0"></i></span>`; }
+        else {
+          const pct = bs.total ? Math.max(3, Math.round(bs.remaining / bs.total * 100)) : 0;
+          if (bs.remaining <= 5) { cls = 'is-low'; html = `<span class="cs-t">Only <b>${bs.remaining}</b> left!</span>`; }
+          else html = `<span class="cs-t"><b>${bs.remaining}</b> of ${bs.total} packs left</span>`;
+          html += `<span class="cs-bar"><i style="width:${pct}%"></i></span>`;
+        }
+        document.querySelectorAll('#cover-ctas .cover-cta').forEach((a) => {
+          if (!/^#booster/.test(a.getAttribute('href') || '')) return;
+          if (!a.dataset.label) a.dataset.label = a.textContent;
+          const so = soldOut && !isEditMode;
+          a.classList.toggle('is-soldout', so);
+          a.textContent = so ? 'Sold out' : a.dataset.label;
+        });
+      } catch (e) { ok = false; }
+      stockEl.className = (cls + (ok ? ' is-active' : '')).trim();
+      stockEl.innerHTML = ok ? html : '';
+    }
+    window.renderCoverStock = renderCoverStock;
     const onMq = () => { if (slides.some((s) => s.mUrl)) { const k = idx; render(); show(k); } };
     if (MOBILE_MQ.addEventListener) MOBILE_MQ.addEventListener('change', onMq); else MOBILE_MQ.addListener(onMq);
 
@@ -7136,6 +7193,7 @@
     });
 
     render();
+    try { const b0 = getBooster(false); if (b0 && b0.sheetUrl && siteData.booster && siteData.booster.enabled !== false && !boosterCountLoaded) loadBoosterCount(); } catch (e) {}
   })();
 </script>
 </body>
