@@ -592,6 +592,7 @@
     @media (min-width: 640px) { .hero-cta { width: auto; display: inline-flex; } }
     .hdr-link { font-size: .82rem; font-weight: 500; color: #4A5564; text-decoration: none; padding: .35rem .1rem; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; white-space: nowrap; }
     .hdr-link:hover, .hdr-link:focus-visible { color: #11161C; border-bottom-color: #1B5E48; outline: none; }
+    .hdr-link[aria-current] { color: #11161C; border-bottom-color: #1B5E48; }
     .hdr-link.is-accent { color: #1B5E48; font-weight: 600; }
     #nav-panel { box-shadow: 0 14px 28px rgba(17,22,28,.12); }
     #nav-panel a { display: block; padding: .95rem 1.25rem; font-size: 1rem; font-weight: 500; color: #11161C; text-decoration: none; border-top: 1px solid #DCE2E8; }
@@ -727,6 +728,272 @@
       .bp-hero > .bp-more { grid-column: 1; grid-row: 2; }
       .bp-hero > .bp-photo { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
     }
+    /* =====================================================================
+       CARD GALLERY (#gallery): page, home teaser, full-screen viewer, editor
+       ===================================================================== */
+    body.gallery-view #home-view { display: none; }
+    body.gl-lock { overflow: hidden !important; }
+    .gallery-page { width: 100%; }
+    .gl-wrap { max-width: 80rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+    @media (min-width: 640px) { .gl-wrap { padding: 2rem 1.5rem 4rem; } }
+    .gl-title { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: clamp(1.9rem, 6vw, 3.6rem); letter-spacing: -0.045em; line-height: 1.02; color: var(--ink-primary); margin-top: .4rem; overflow-wrap: anywhere; }
+    .gl-intro { font-size: 1rem; line-height: 1.6; color: #2B3440; margin-top: .8rem; max-width: 40rem; }
+
+    .gl-bar { position: sticky; top: 4rem; z-index: 30; display: flex; align-items: center; gap: .75rem; margin: 1.25rem -1rem 0; padding: .6rem 1rem; background: rgba(241, 244, 247, .96); border-bottom: 1px solid var(--border-hairline); }
+    @media (min-width: 640px) { .gl-bar { margin-left: -1.5rem; margin-right: -1.5rem; padding: .7rem 1.5rem; } }
+    .gl-chips { flex: 1; min-width: 0; display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; }
+    .gl-chips::-webkit-scrollbar { display: none; }
+    .gl-chip { flex: none; min-height: 2.5rem; padding: 0 .85rem; background: var(--surface-frost); border: 1px solid var(--border-hairline); border-radius: 2px; font-size: .82rem; font-weight: 500; color: var(--ink-secondary); white-space: nowrap; cursor: pointer; transition: border-color .15s ease, color .15s ease; }
+    .gl-chip span { font-family: var(--font-accent); font-size: .75rem; margin-left: .35rem; opacity: .75; }
+    .gl-chip:hover { border-color: var(--accent-glacial); color: var(--ink-primary); }
+    .gl-chip[aria-pressed="true"] { background: var(--accent-glacial); border-color: var(--accent-glacial); color: #fff; }
+    .gl-count { flex: 1; font-family: var(--font-accent); font-size: .85rem; color: var(--ink-secondary); }
+    .gl-sizes { flex: none; display: flex; }
+    .gl-size { width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-frost); border: 1px solid var(--ink-primary); color: var(--ink-primary); cursor: pointer; }
+    .gl-size + .gl-size { margin-left: -1px; }
+    .gl-size[aria-pressed="true"] { background: var(--ink-primary); color: #fff; }
+    .gl-size svg { width: 16px; height: 16px; }
+
+    .gl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 1.4rem .85rem; margin-top: 1.25rem; }
+    .gl-grid.is-large { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    @media (min-width: 640px) { .gl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.4rem; margin-top: 1.75rem; } .gl-grid.is-large { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 2rem; } }
+    @media (min-width: 1024px) { .gl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 1.75rem; } .gl-grid.is-large { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem 2.5rem; } }
+
+    .gl-tile { position: relative; min-width: 0; }
+    .gl-open { display: block; width: 100%; padding: 0; background: none; border: 0; text-align: left; color: inherit; cursor: zoom-in; }
+    /* The slot is always card-shaped (5:7); the picture keeps its own proportions inside, so nothing is ever cropped */
+    .gl-slot { position: relative; display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 5 / 7; }
+    .gl-pic { position: relative; display: block; flex: none; perspective: 1400px; --rad: 3px; transition: transform .2s ease; }
+    .gl-pic.is-card { --rad: 4.6% / 3.3%; }
+    .gl-turn { position: absolute; inset: 0; display: block; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, .7, .3, 1); }
+    .is-flipped .gl-turn { transform: rotateY(180deg); }
+    .gl-face { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: var(--rad); background: #DDE4EB center / 100% 100% no-repeat; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 1px 2px rgba(17, 22, 28, .25), 0 10px 22px -10px rgba(17, 22, 28, .45); transition: box-shadow .2s ease; }
+    .gl-face.is-back { transform: rotateY(180deg); }
+    .gl-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .gl-flip { position: absolute; left: 50%; bottom: -1.375rem; z-index: 2; width: 2.75rem; height: 2.75rem; margin-left: -1.375rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--ink-primary); border: 2px solid #F8FAFC; color: #F8FAFC; cursor: pointer; transition: background-color .15s ease; }
+    .gl-flip:hover { background: var(--accent-glacial); }
+    .gl-flip:focus-visible { outline: 2px solid #7DD3FC; outline-offset: 2px; }
+    .gl-flip svg { width: 18px; height: 18px; }
+    .gl-tile .gl-flip { top: 100%; bottom: auto; margin-top: -1.375rem; }
+    .gl-grid:has(.has-back) .gl-cap, .gl-car:has(.has-back) .gl-cap { margin-top: 1.75rem; }
+    .gl-tile.is-wide { grid-column: span 2; }
+    .gl-tile.is-wide .gl-slot { aspect-ratio: 1.49; }
+    @media (max-width: 639px) { .gl-grid.is-large .gl-tile.is-wide { grid-column: auto; } .gl-grid.is-large .gl-tile.is-wide .gl-slot { aspect-ratio: auto; } }
+    @media (hover: hover) { .gl-tile:hover .gl-pic { transform: translate(-3px, -3px); } .gl-grid .gl-tile:hover .gl-face { box-shadow: 6px 6px 0 var(--ink-primary); } .gl-grid .gl-tile:hover .gl-face.is-back { box-shadow: -6px 6px 0 var(--ink-primary); } }
+    .gl-open:focus-visible { outline: 2px solid var(--accent-glacial); outline-offset: 6px; border-radius: 2px; }
+    .gl-cap { display: block; margin-top: .7rem; }
+    .gl-cap b { display: block; font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: .76rem; line-height: 1.35; letter-spacing: -0.02em; color: var(--ink-primary); overflow-wrap: anywhere; }
+    .gl-cap i { display: block; font-style: normal; font-family: var(--font-accent); font-size: .8rem; color: var(--ink-secondary); margin-top: .15rem; }
+    @media (min-width: 640px) { .gl-cap b { font-size: .85rem; } }
+    .gl-empty { margin-top: 1.5rem; padding: 3rem 1.25rem; text-align: center; border: 1px dashed #A9B6C6; background: var(--surface-frost); color: var(--ink-secondary); }
+
+    /* Full-screen viewer: native swipe (scroll-snap), whole card always visible */
+    .gl-viewer { position: fixed; inset: 0; z-index: 45; height: 100vh; height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; background: var(--darkroom-bg); color: #F8FAFC; }
+    .gl-viewer[hidden] { display: none; }
+    .gl-v-top { display: flex; align-items: center; justify-content: space-between; padding: .6rem .75rem .6rem 1rem; }
+    .gl-v-count { font-family: var(--font-accent); font-size: .9rem; color: #CBD5E1; }
+    .gl-v-tools { display: flex; gap: .5rem; }
+    .gl-v-btn { width: 2.75rem; height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; background: #1B2129; border: 1px solid rgba(248, 250, 252, .3); border-radius: 2px; color: #F8FAFC; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+    .gl-v-btn:hover { background: #F8FAFC; color: var(--ink-primary); }
+    .gl-viewer button:focus-visible { outline: 2px solid #7DD3FC; outline-offset: 2px; }
+    .gl-v-btn svg { width: 20px; height: 20px; }
+    .gl-v-stage { position: relative; min-height: 0; }
+    .gl-v-track { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
+    .gl-v-track::-webkit-scrollbar { display: none; }
+    .gl-v-slide { flex: 0 0 100%; height: 100%; padding: .25rem 1rem; scroll-snap-align: center; scroll-snap-stop: always; }
+    @media (min-width: 768px) { .gl-v-slide { padding: .25rem 5.5rem; } }
+    .gl-v-fit { width: 100%; height: 100%; container-type: size; display: flex; align-items: center; justify-content: center; }
+    .gl-v-pic { position: relative; flex: none; width: min(100cqw, calc(100cqh * var(--r))); aspect-ratio: var(--r); cursor: zoom-in; }
+    .gl-v-slide.has-back { padding-bottom: 1.75rem !important; }
+    .gl-v-pic .gl-face { background-color: #1B2129; box-shadow: none; }
+    .gl-v-arrow:disabled { opacity: .25; pointer-events: none; }
+    .gl-v-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+    .gl-v-text { flex: 1; min-width: 0; text-align: center; }
+    .gl-v-arrow { flex: none; }
+    @media (min-width: 768px) and (min-height: 501px) {
+      .gl-v-text { text-align: left; }
+      .gl-v-arrow { position: fixed; top: 50%; margin-top: -1.625rem; width: 3.25rem; height: 3.25rem; z-index: 4; }
+      .gl-v-arrow.prev { left: 1.25rem; } .gl-v-arrow.next { right: 1.25rem; }
+    }
+    .gl-v-info { display: flex; flex-direction: column; gap: .75rem; padding: .85rem 1rem 1rem; }
+    .gl-v-info h2 { font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: 1rem; line-height: 1.3; letter-spacing: -0.03em; }
+    .gl-v-artist { font-family: var(--font-accent); font-size: .9rem; color: #7DD3FC; margin-top: .15rem; }
+    .gl-v-note { font-size: .85rem; line-height: 1.5; color: #CBD5E1; margin-top: .35rem; max-height: 4.5em; overflow-y: auto; }
+    .gl-v-note a { color: #7DD3FC !important; }
+    .gl-v-actions { display: flex; gap: .5rem; }
+    .gl-v-act { flex: 1; min-height: 2.75rem; padding: 0 1rem; border-radius: 2px; border: 1px solid var(--accent-botanical); background: var(--accent-botanical); color: #fff; font-size: .85rem; font-weight: 600; cursor: pointer; transition: background-color .15s ease; }
+    .gl-v-act:hover { background: var(--accent-botanical-hover); }
+    .gl-v-act.is-ghost { background: transparent; border-color: rgba(248, 250, 252, .4); }
+    .gl-v-act.is-ghost:hover { background: #1B2129; }
+    @media (min-width: 768px) { .gl-v-info { flex-direction: row; align-items: center; justify-content: space-between; gap: 2rem; padding: 1rem 1.25rem 1.25rem; } .gl-v-act { flex: none; } .gl-v-note { max-width: 46rem; } }
+    /* Phone held sideways: info moves next to the card */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .gl-viewer { grid-template-columns: minmax(0, 1fr) 15rem; grid-template-rows: auto minmax(0, 1fr); }
+      .gl-v-stage { grid-column: 1; grid-row: 1 / 3; } .gl-v-top { grid-column: 2; grid-row: 1; }
+      .gl-v-info { grid-column: 2; grid-row: 2; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: .75rem; padding: .5rem 1rem; overflow-y: auto; }
+      .gl-v-actions { flex-direction: column; } .gl-v-act { flex: none; }
+      .gl-v-slide { padding: .5rem 1rem; } .gl-v-head { flex-wrap: wrap; } .gl-v-text { order: -1; flex-basis: 100%; text-align: left; }
+    }
+    .gl-v-zoom { position: absolute; inset: 0; z-index: 3; overflow: auto; background: var(--darkroom-bg); cursor: zoom-out; overscroll-behavior: contain; }
+    .gl-v-zoom[hidden] { display: none; }
+    .gl-v-zoom img { display: block; max-width: none; margin: 0 auto; height: auto; }
+
+    /* Home teaser */
+    .gl-teaser { background: var(--ink-primary); color: #F8FAFC; overflow: hidden; }
+    .gl-teaser[hidden] { display: none; }
+    .gl-teaser.is-off .gl-t-in { opacity: .45; }
+    .gl-t-in { max-width: 80rem; margin: 0 auto; padding: 2rem 1rem 2.25rem; }
+    @media (min-width: 640px) { .gl-t-in { padding: 2.75rem 1.5rem 3rem; } }
+    .gl-t-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
+    .gl-t-title { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: clamp(1.5rem, 3.4vw, 2.5rem); line-height: 1.08; letter-spacing: -0.045em; }
+    .gl-t-text { font-size: .95rem; line-height: 1.55; color: #CBD5E1; margin-top: .6rem; max-width: 34rem; }
+    .gl-t-btn { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.25rem; background: #F8FAFC; color: var(--ink-primary); font-weight: 600; font-size: .9rem; border-radius: 2px; text-decoration: none; transition: background-color .15s ease, color .15s ease; }
+    .gl-t-btn:hover, .gl-t-btn:focus-visible { background: #7DD3FC; }
+    .gl-car { position: relative; margin-top: 1.5rem; }
+    .gl-car-track { --n: 1.45; --g: 1rem; display: flex; gap: var(--g); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -1rem; padding: .5rem 1rem .75rem; scroll-padding: 0 1rem; }
+    .gl-car-track::-webkit-scrollbar { display: none; }
+    .gl-car .gl-tile { --w: calc((100% - var(--g) * (var(--n) - 1)) / var(--n)); flex: 0 0 var(--w); scroll-snap-align: center; }
+    .gl-car .gl-tile.is-wide { flex-basis: 100%; }
+    .gl-car .gl-cap b { color: #F8FAFC; } .gl-car .gl-cap i { color: #CBD5E1; }
+    .gl-car .gl-face { background-color: #2A323C; box-shadow: 0 0 0 1px rgba(248, 250, 252, .12); }
+    .gl-car-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: .9rem; }
+    .gl-car-btn { width: 3rem; height: 3rem; display: inline-flex; align-items: center; justify-content: center; background: #F8FAFC; color: var(--ink-primary); border: 0; border-radius: 2px; cursor: pointer; transition: background-color .15s ease, opacity .15s ease; }
+    .gl-car-btn:hover { background: #7DD3FC; }
+    .gl-car-btn:focus-visible { outline: 2px solid #7DD3FC; outline-offset: 3px; }
+    .gl-car-btn:disabled { opacity: .3; cursor: default; background: #F8FAFC; }
+    .gl-car-btn svg { width: 20px; height: 20px; }
+    .gl-car-pos { min-width: 4.5rem; text-align: center; font-family: var(--font-accent); font-size: .9rem; color: #CBD5E1; }
+    .gl-car.is-short .gl-car-nav { display: none; }
+    .gl-car.is-short .gl-car-track { justify-content: center; }
+    @media (min-width: 640px) {
+      /* Whole cards only, with the arrows in the side gutters */
+      .gl-car { padding: 0 4rem; }
+      .gl-car.is-short { padding: 0; }
+      .gl-car-track { --n: 3; --g: 1.25rem; margin: 0 -4px; padding: .5rem 4px .75rem; scroll-padding: 0 4px; }
+      .gl-car .gl-tile { scroll-snap-align: start; }
+      .gl-car .gl-tile.is-wide { flex-basis: calc(var(--w) * 2 + var(--g)); }
+      .gl-car-pos { display: none; }
+      .gl-car-btn { position: absolute; top: 40%; margin-top: -1.5rem; }
+      .gl-car-btn.prev { left: 0; } .gl-car-btn.next { right: 0; }
+      .gl-car-nav { margin: 0; }
+    }
+    @media (min-width: 900px) { .gl-car-track { --n: 4; } }
+    @media (min-width: 1200px) { .gl-car-track { --n: 5; } }
+
+    /* Gallery editor (Visual Edit Mode only) */
+    .gl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.25rem; margin-top: 1.25rem; padding: 1rem; background: #fff; border: 1px dashed var(--accent-glacial); font-size: .82rem; }
+    .gl-tools label { display: inline-flex; align-items: center; gap: .4rem; }
+    .gl-add { min-height: 2.75rem; padding: 0 1.1rem; background: var(--accent-glacial); color: #fff; font-weight: 600; font-size: .85rem; border-radius: 2px; cursor: pointer; }
+    .gl-hint { flex-basis: 100%; font-size: .78rem; color: var(--ink-secondary); }
+    .gl-edit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+    .gl-ecard { padding: .85rem; background: #fff; border: 1px solid var(--border-hairline); display: flex; flex-direction: column; gap: .5rem; scroll-margin-top: 9rem; }
+    .gl-ecard.is-new { border-color: var(--accent-botanical); box-shadow: 4px 4px 0 var(--accent-botanical); }
+    .gl-ecard label { font-family: var(--font-accent); font-size: .75rem; color: var(--ink-secondary); display: block; }
+    .gl-ecard input, .gl-ecard textarea { width: 100%; margin-top: .15rem; padding: .45rem .55rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; color: var(--ink-primary); background: var(--surface-frost); border: 1px solid var(--border-hairline); border-radius: 2px; }
+    @media (min-width: 768px) { .gl-ecard input, .gl-ecard textarea { font-size: .85rem; } }
+    .gl-eimgs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: .5rem; }
+    .gl-eback { padding: .5rem; border: 1px dashed var(--accent-glacial); border-radius: 2px; background: var(--surface-frost); color: var(--accent-glacial); font-size: .8rem; font-weight: 600; cursor: pointer; min-height: 2.25rem; }
+    .gl-erow { display: flex; align-items: center; gap: .35rem; margin-top: auto; }
+    .gl-erow.is-files { flex-wrap: wrap; margin-top: .25rem; }
+    .gl-erow.is-files button { flex: 1 1 auto; margin: 0; white-space: nowrap; }
+    .gl-erow button { min-width: 2.25rem; height: 2.25rem; padding: 0 .5rem; background: #fff; border: 1px solid var(--border-hairline); border-radius: 2px; font-size: .8rem; cursor: pointer; }
+    .gl-erow button:hover { border-color: var(--ink-primary); }
+    .gl-erow input { width: 3.25rem; margin: 0; text-align: center; }
+    .gl-erow .is-del { margin-left: auto; color: #B91C1C; border-color: #B91C1C; }
+    .gl-drop { min-height: 14rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; padding: 1rem; width: 100%; text-align: center; border: 2px dashed var(--accent-glacial); background: var(--surface-frost); color: var(--accent-glacial); font-weight: 600; font-size: .9rem; cursor: pointer; }
+    .gl-drop small { font-weight: 400; color: var(--ink-secondary); }
+    .gl-drop.is-over { background: #E1ECF4; }
+    @media (prefers-reduced-motion: reduce) { .gl-pic, .gl-turn, .gl-face { transition: none; } }
+
+    /* Very narrow phones: keep the header inside the screen */
+    @media (max-width: 359px) {
+      #main-header > div:first-child { gap: .4rem; padding-left: .75rem; padding-right: .75rem; }
+      #main-header a.group { gap: .5rem; }
+      body #brand-title-header { font-size: .8rem; }
+      #main-header .nav-burger, #main-header .ig-btn.is-icon { width: 2.25rem; height: 2.25rem; }
+    }
+    @media (max-width: 639px) { #hdr-ig .is-edit { display: none; } }  /* also available in the footer */
+
+    /* ===== Card picker inside the inquiry form ===== */
+    .iq-piece { display: block; resize: none; overflow: hidden; }
+    .iq-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .25rem; }
+    .iq-link { padding: .2rem 0; font-size: .8rem; font-weight: 600; color: var(--accent-glacial); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .iq-link[hidden], .iq-open[hidden] { display: none; }
+    .iq-open { width: 100%; min-height: 2.75rem; padding: 0 .9rem; text-align: left; font-size: .875rem; font-weight: 600; color: var(--accent-glacial); background: #fff; border: 1px solid var(--accent-glacial); border-radius: 4px; cursor: pointer; }
+    .iq-chosen { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .iq-chosen:not(:empty) { margin-bottom: .5rem; }
+    .iq-chip { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.25rem; padding: .25rem .7rem; text-align: left; font-size: .8rem; font-weight: 600; color: #fff; background: var(--accent-botanical); border-radius: 2px; cursor: pointer; }
+    .iq-chip:hover { background: var(--accent-botanical-hover); }
+    .iq-panel { border: 1px solid var(--border-hairline); border-radius: 4px; background: #fff; overflow: hidden; }
+    .iq-panel[hidden] { display: none; }
+    .iq-search { display: block; width: 100%; padding: .6rem .9rem; font-size: 16px; color: var(--ink-primary); background: #fff; border: 0; border-bottom: 1px solid var(--border-hairline); }
+    .iq-search:focus { outline: 2px solid var(--accent-glacial); outline-offset: -2px; }
+    @media (min-width: 640px) { .iq-search { font-size: .875rem; } }
+    .iq-list { max-height: 15rem; overflow-y: auto; }
+    .iq-row { display: flex; align-items: center; gap: .75rem; padding: .4rem .9rem; cursor: pointer; border-bottom: 1px solid #EDF1F5; }
+    .iq-row:hover { background: #F1F4F7; }
+    .iq-row:has(input:checked) { background: #EAF4EF; }
+    .iq-row:has(input:focus-visible) { outline: 2px solid var(--accent-glacial); outline-offset: -2px; }
+    .iq-row input { flex: none; width: 1.15rem; height: 1.15rem; accent-color: var(--accent-botanical); }
+    .iq-thumb { position: relative; flex: none; width: 2.5rem; aspect-ratio: 5 / 7; border-radius: 3px; overflow: hidden; background: #DDE4EB; }
+    .iq-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .iq-name { flex: 1; min-width: 0; font-size: .875rem; font-weight: 600; line-height: 1.3; color: var(--ink-primary); }
+    .iq-name small { display: block; font-size: .75rem; font-weight: 400; color: var(--ink-secondary); }
+    .iq-row.is-out { cursor: not-allowed; } .iq-row.is-out .iq-thumb, .iq-row.is-out input { opacity: .45; }
+    .iq-row.is-out .iq-name { color: #6B7785; }
+    .iq-out { flex: none; padding: .15rem .45rem; font-size: .72rem; font-weight: 600; color: #475569; background: #E2E8F0; border-radius: 2px; }
+    .iq-head > button { flex: none; }
+    .mx-out { position: absolute; left: 0; right: 0; top: 50%; margin-top: -1rem; padding: .4rem; text-align: center; font-size: .85rem; font-weight: 600; color: #fff; background: rgba(17, 22, 28, .88); }
+    .mx-tile.is-out img { opacity: .45; }
+    .mx-v-select:disabled { background: #E2E8F0; color: #475569; cursor: not-allowed; }
+    .cl-bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; margin-bottom: .35rem; }
+    .cl-label { flex: 1; min-width: 0; display: flex; align-items: center; gap: .75rem; min-height: 2.25rem; cursor: pointer; }
+    .iq-row.is-off { background: #F6F7F9; } .iq-row.is-off .iq-name { color: #6B7785; }
+    .cl-del { flex: none; width: 2.25rem; height: 2.25rem; color: #B91C1C; border-radius: 2px; cursor: pointer; }
+    .cl-del:hover { background: #FBEDEB; }
+    .cl-add { display: grid; gap: .6rem; padding-top: 1rem; border-top: 1px solid var(--border-hairline); }
+    .cl-add .btn-outline { justify-self: start; }
+    .cl-input { width: 100%; min-width: 0; padding: .55rem .75rem; font-size: 16px; color: var(--ink-primary); background: #fff; border: 1px solid var(--border-hairline); border-radius: 4px; }
+    .cl-input:focus { outline: 2px solid var(--accent-glacial); outline-offset: -1px; }
+    @media (min-width: 640px) { .cl-input { font-size: .85rem; } }
+    .iq-none { padding: 1rem .9rem; font-size: .85rem; color: var(--ink-secondary); }
+
+    /* ===== Original art (#original-art): same structure as the gallery, with its own copper color ===== */
+    :root { --orig: #B5471B; --orig-dark: #953812; --orig-light: #FFB491; }
+    .hdr-link.is-accent.is-orig, #nav-panel a.is-accent.is-orig { color: var(--orig); }
+    .hdr-link.is-orig[aria-current] { border-bottom-color: var(--orig); }
+    .btn-outline.is-orig { color: var(--orig); border-color: var(--orig); }
+    .btn-outline.is-orig:hover { background: var(--orig); color: #fff; }
+    .orig-view .gallery-page .sec-kicker { color: var(--orig); }
+    .orig-view .gl-title { color: var(--orig); }
+    .orig-view .gl-chip[aria-pressed="true"], .orig-view .gl-add { background: var(--orig); border-color: var(--orig); color: #fff; }
+    .orig-view .gl-chip:hover { border-color: var(--orig); }
+    .orig-view .gl-drop { color: var(--orig); border-color: var(--orig); }
+    .orig-view .gl-ecard.is-new { border-color: var(--orig); box-shadow: 4px 4px 0 var(--orig); }
+    .orig-view .gl-v-act:not(.is-ghost) { background: var(--orig); border-color: var(--orig); }
+    .orig-view .gl-v-act:not(.is-ghost):hover { background: var(--orig-dark); }
+    .orig-view .gl-v-artist { color: var(--orig-light); }
+    @media (hover: hover) { .orig-view .gl-grid .gl-tile:hover .gl-face { box-shadow: 6px 6px 0 var(--orig); } .orig-view .gl-grid .gl-tile:hover .gl-face.is-back { box-shadow: -6px 6px 0 var(--orig); } }
+    @media (max-width: 639px) { .orig-view .gl-grid.is-large .gl-slot { aspect-ratio: auto; } }
+    .gl-facts { display: block; margin-top: .3rem; font-size: .8rem; line-height: 1.45; color: var(--ink-secondary); }
+    .gl-deal { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin-top: .4rem; font-size: .85rem; }
+    .gl-deal strong { font-weight: 600; color: var(--ink-primary); }
+    .gl-status { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 600; color: var(--accent-botanical); }
+    .gl-status::before { content: ''; width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; }
+    .gl-status.is-reserved { color: #8A5A00; } .gl-status.is-sold { color: #B91C1C; } .gl-status.is-nfs { color: var(--ink-secondary); }
+    .gl-v-facts { margin-top: .3rem; } .gl-v-facts[hidden] { display: none; }
+    .gl-v-facts .gl-facts { margin: 0; font-size: .85rem; color: #CBD5E1; } .gl-v-facts .gl-deal strong { color: #F8FAFC; }
+    .gl-v-facts .gl-deal { justify-content: center; }
+    @media (min-width: 768px) and (min-height: 501px) { .gl-v-facts .gl-deal { justify-content: flex-start; } }
+    @media (orientation: landscape) and (max-height: 500px) { .gl-v-facts .gl-deal { justify-content: flex-start; } }
+    .gl-v-facts .gl-status { color: #6EE7B7; } .gl-v-facts .gl-status.is-reserved { color: #FCD34D; } .gl-v-facts .gl-status.is-sold { color: #FCA5A5; } .gl-v-facts .gl-status.is-nfs { color: #CBD5E1; }
+    .gl-e2 { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+    .gl-ecard select { width: 100%; margin-top: .15rem; padding: .45rem .55rem; font-size: 16px; color: var(--ink-primary); background: var(--surface-frost); border: 1px solid var(--border-hairline); border-radius: 2px; }
+    @media (min-width: 768px) { .gl-ecard select { font-size: .85rem; } }
+    .gl-intro { text-wrap: pretty; }
+    @media (min-width: 640px) and (max-width: 1023px) { .artist-actions { max-width: 12rem; } #about-section .ig-btn, #about-section .about-mail { max-width: 100%; overflow-wrap: anywhere; white-space: normal; } }
+    /* Five menu entries on a small tablet */
+    @media (min-width: 768px) and (max-width: 899px) { #hdr-nav { gap: .7rem !important; } #hdr-nav .hdr-link { font-size: .78rem; white-space: nowrap; } }
 </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#2E5A78] selection:text-white">
@@ -2434,6 +2701,12 @@
         <button type="button" id="btn-gh-key" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white border border-white/15 transition">
           GitHub Key
         </button>
+        <a href="#gallery" class="px-3 py-1.5 rounded-lg bg-[#2E5A78] hover:bg-[#244861] text-xs font-medium text-white transition">
+          Edit Gallery
+        </a>
+        <a href="#original-art" class="px-3 py-1.5 rounded-lg bg-[#B5471B] hover:bg-[#953812] text-xs font-medium text-white transition">
+          Edit Original Art
+        </a>
         <button type="button" id="btn-add-artist" class="px-3 py-1.5 rounded-lg bg-[#2E5A78] hover:bg-[#244861] text-xs font-medium text-white transition">
           + Add Artist
         </button>
@@ -2541,6 +2814,8 @@
     </div>
   </section>
 
+  <section id="gallery-teaser" class="gl-teaser" aria-label="Card gallery" hidden></section>
+
   <!-- =====================================================================
        STICKY FILTER & ARTIST JUMP BAR
        ===================================================================== -->
@@ -2582,6 +2857,37 @@
   </div><!-- /home-view -->
 
   <section id="booster-page" class="booster-page flex-1" hidden aria-label="First Series booster packs"></section>
+  <section id="gallery-page" class="gallery-page flex-1" hidden aria-label="Card gallery"></section>
+  <input type="file" id="gallery-file-input" accept="image/*" class="hidden" />
+  <div id="gl-viewer" class="gl-viewer" role="dialog" aria-modal="true" aria-label="Card viewer" hidden>
+    <div class="gl-v-top">
+      <span id="gl-v-count" class="gl-v-count"></span>
+      <div class="gl-v-tools">
+        <button type="button" id="gl-v-zoombtn" class="gl-v-btn" aria-label="Zoom" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+        <button type="button" id="gl-v-close" class="gl-v-btn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      </div>
+    </div>
+    <div class="gl-v-stage">
+      <div id="gl-v-track" class="gl-v-track"></div>
+      <div id="gl-v-zoom" class="gl-v-zoom" hidden></div>
+    </div>
+    <div class="gl-v-info">
+      <div class="gl-v-head">
+        <button type="button" id="gl-v-prev" class="gl-v-btn gl-v-arrow prev" aria-label="Previous card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="gl-v-text" aria-live="polite">
+        <h2 id="gl-v-title"></h2>
+        <p id="gl-v-artist" class="gl-v-artist"></p>
+        <p id="gl-v-facts" class="gl-v-facts" hidden></p>
+        <div id="gl-v-note" class="gl-v-note"></div>
+        </div>
+        <button type="button" id="gl-v-next" class="gl-v-btn gl-v-arrow next" aria-label="Next card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="gl-v-actions">
+        <button type="button" id="gl-v-ask" class="gl-v-act">Ask about this card</button>
+        <button type="button" id="gl-v-more" class="gl-v-act is-ghost">More from this artist</button>
+      </div>
+    </div>
+  </div>
   <input type="file" id="sold-file-input" accept="image/*" multiple class="hidden" />
 
   <!-- =====================================================================
@@ -2675,9 +2981,23 @@
           </div>
           <div>
             <label for="inq-piece" class="block font-mono text-xs text-[#4A5564] mb-1">Selected Piece / Tier</label>
-            <input type="text" id="inq-piece" name="piece_or_commission" readonly
-              class="w-full px-3.5 py-2 rounded-xl bg-[#F1F4F7] border border-[#DCE2E8] text-xs sm:text-sm font-medium text-[#11161C]" />
+            <textarea id="inq-piece" name="piece_or_commission" readonly rows="1"
+              class="iq-piece w-full px-3.5 py-2 rounded-xl bg-[#F1F4F7] border border-[#DCE2E8] text-xs sm:text-sm font-medium text-[#11161C]"></textarea>
           </div>
+        </div>
+
+        <div id="inq-cards" class="iq" hidden>
+          <div class="iq-head">
+            <span id="iq-label" class="block font-mono text-xs text-[#4A5564]">Choose your cards</span>
+            <button type="button" id="iq-browse" class="iq-link">See them larger</button>
+          </div>
+          <div id="iq-chosen" class="iq-chosen" aria-live="polite"></div>
+          <button type="button" id="iq-open" class="iq-open" hidden></button>
+          <div id="iq-panel" class="iq-panel">
+            <input type="search" id="iq-search" class="iq-search" placeholder="Search card name..." aria-label="Search card name" autocomplete="off" />
+            <div id="iq-list" class="iq-list" role="group" aria-labelledby="iq-label"></div>
+          </div>
+          <input type="hidden" id="iq-value" name="selected_cards" disabled />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2700,7 +3020,7 @@
         </div>
 
         <div>
-          <label for="inq-message" class="block font-mono text-xs text-[#4A5564] mb-1">Notes / Commission Details *</label>
+          <label for="inq-message" class="block font-mono text-xs text-[#4A5564] mb-1">Notes / Commission Details <span id="inq-message-req">*</span></label>
           <textarea id="inq-message" name="message" rows="3" required placeholder="Let us know your preferred card, sketch idea, or shipping questions..."
             class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCE2E8] text-xs sm:text-sm text-[#11161C] focus:outline-none focus:border-[#2E5A78]"></textarea>
         </div>
@@ -3104,6 +3424,40 @@
       <div class="flex items-center justify-end gap-2">
         <button type="button" onclick="closeLinkEditor()" class="px-3.5 py-2 rounded-xl border border-[#DCE2E8] text-xs font-medium text-[#4A5564]">Cancel</button>
         <button type="button" onclick="saveLinkEditor()" class="px-4 py-2 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs font-semibold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cardlist-modal" class="fixed inset-0 z-[60] hidden bg-[#11161C]/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cardlist-title">
+    <div class="bg-[#FAFBFD] border border-[#DCE2E8] rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div>
+        <h4 id="cardlist-title" class="font-display-lower font-semibold text-base text-[#11161C]"></h4>
+        <p class="text-xs text-[#4A5564] leading-relaxed mt-1">These are the cards visitors can pick in the inquiry form and in the pop-up. Untick the ones that are not available.</p>
+      </div>
+      <div>
+        <div class="cl-bar">
+          <span id="cl-count" class="text-xs font-medium text-[#11161C]"></span>
+          <span><button type="button" class="iq-link" onclick="setAllCardList(true)">All available</button> &nbsp; <button type="button" class="iq-link" onclick="setAllCardList(false)">None available</button></span>
+        </div>
+        <div class="iq-panel">
+          <input type="search" id="cl-search" class="iq-search" placeholder="Search card name..." aria-label="Search card name" autocomplete="off" oninput="renderCardList()" />
+          <div id="cl-list" class="iq-list"></div>
+        </div>
+        <label class="flex items-center gap-2 mt-2 text-xs text-[#11161C]"><input type="checkbox" id="cl-hide" /> Hide unavailable cards (instead of showing them as "Sold out")</label>
+      </div>
+      <div class="cl-add">
+        <label for="cl-text" class="block text-xs font-semibold text-[#11161C]">Add cards</label>
+        <div class="flex gap-2">
+          <input type="url" id="cl-url" class="cl-input" placeholder="https://moxfield.com/decks/..." aria-label="Moxfield deck link" />
+          <button type="button" id="cl-import" class="btn-outline" onclick="importCardList()">Import</button>
+        </div>
+        <textarea id="cl-text" rows="4" class="cl-input" placeholder="Or paste them here, one per line:&#10;Roaming Throne&#10;Huatli, Poet of Unity (LCI) 189 *F*"></textarea>
+        <p id="cl-status" class="text-xs text-[#4A5564] leading-relaxed" aria-live="polite">Set and number are optional: they pick the exact picture. *F* means foil.</p>
+        <button type="button" class="btn-outline" onclick="addToCardList()">+ Add to list</button>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="closeCardList()" class="px-3.5 py-2 rounded-xl border border-[#DCE2E8] text-xs font-medium text-[#4A5564]">Cancel</button>
+        <button type="button" onclick="saveCardList()" class="px-4 py-2 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs font-semibold">Save list</button>
       </div>
     </div>
   </div>
@@ -4032,7 +4386,7 @@
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="artist-actions flex flex-wrap items-center gap-2 shrink-0">
                 <button type="button" onclick="openInquiryModal({ artistName: '${escapeHtml(artist.name).replace(/'/g, "\\'")}', pieceTitle: 'Private Commission Request' })"
                   class="px-4 py-2.5 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs sm:text-sm font-medium transition shadow-xs">
                   Request Commission
@@ -4040,7 +4394,12 @@
                 <button type="button" onclick="notifyArtist(${artistIdx})" class="btn-outline">
                   Notify me of drops
                 </button>
+                ${renderArtistCatalogButton(artist, artistIdx)}
+                ${renderOriginalsButton(artist)}
                 ${isEditMode ? `
+                  <button type="button" onclick="openCardList(${artistIdx})" class="btn-outline">
+                    ✎ Card list (${getArtistCards(artist).length})
+                  </button>
                   <button type="button" onclick="deleteArtist(${artistIdx})"
                     class="px-3 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-medium transition">
                     Delete Artist
@@ -4072,6 +4431,7 @@
       renderFooter();
       renderAgencyLinks();
       renderBoosterLinks();
+      renderGalleryTeaser();
       applyRoute(false);
     }
 
@@ -4906,12 +5266,23 @@
       wireBlockSlides();
     }
 
+    function currentView() {
+      const c = document.body.classList;
+      return c.contains('booster-view') ? 'booster' : c.contains('orig-view') ? 'original-art' : c.contains('gallery-view') ? 'gallery' : 'home';
+    }
     function applyRoute(scroll) {
-      const was = document.body.classList.contains('booster-view');
+      const was = currentView();
+      // Opening or closing a card inside the gallery must not rebuild the page underneath
+      if (scroll && !glNextFilter && glRouteKind() && was === GL_KINDS[glRouteKind()].view) { syncGalleryViewer(); return; }
       renderBooster();
-      const now = document.body.classList.contains('booster-view');
-      if (now && !boosterCountLoaded) loadBoosterCount();
-      if (scroll && now !== was) window.scrollTo(0, 0);
+      renderGallery();
+      const now = currentView();
+      if (now === 'booster' && !boosterCountLoaded) loadBoosterCount();
+      if (now !== was) { renderNav(); renderGalleryTeaser(); }
+      if (scroll && now !== was) {
+        window.scrollTo({ top: now === 'home' && glHomeY !== null ? glHomeY : 0, behavior: 'instant' });
+        if (now === 'home') glHomeY = null;
+      }
     }
     window.addEventListener('hashchange', () => applyRoute(true));
 
@@ -4921,6 +5292,612 @@
       el.innerHTML = isEditMode ? `<a class="ig-btn is-edit" href="#booster">✎ Booster page</a>` : '';
     }
 
+
+    // =======================================================================
+    // Two pages share this code: the card gallery (#gallery, siteData.gallery) and
+    // Original art (#original-art, siteData.originals). glKind says which one is open.
+    // Original pieces also have { medium, size, price, status }.
+    // Card gallery (#gallery). Data in siteData.gallery, saved by "Publish Changes".
+    // Each item: { id, url, thumb, w, h, title, artist, note } plus, for cards that flip, { back, backThumb, backW, backH }
+    // Every upload creates two files: a sharp one for the viewer and a light one for the grid.
+    // =======================================================================
+    const GALLERY_DEFAULTS = {
+      enabled: true,
+      showTeaser: true,
+      kicker: 'Card gallery',
+      title: 'The gallery',
+      intro: 'Magic cards illustrated by our artists. Tap any card to see it full size.',
+      teaserTitle: 'See the cards up close',
+      teaserText: 'Magic cards illustrated by the artists we represent, all in one place.',
+      teaserButton: 'Open the gallery',
+      items: []
+    };
+    const ORIGINALS_DEFAULTS = {
+      enabled: true,
+      kicker: 'One of a kind',
+      title: 'Original art',
+      intro: 'Original pieces by the artists we represent. Tap a piece to see it up close or ask about it.',
+      items: []
+    };
+    const GL_KINDS = {
+      gallery: { path: 'gallery', view: 'gallery', defaults: GALLERY_DEFAULTS, one: 'card', many: 'cards', alt: 'Magic card', name: 'gallery', px: 1800,
+        empty: 'The first cards are on their way. Check back soon!',
+        hint: 'Cards are never cropped. For the best detail, upload scans or photos at least 1000 px wide, trimmed to the edge of the card.' },
+      originals: { path: 'original-art', view: 'original-art', defaults: ORIGINALS_DEFAULTS, one: 'piece', many: 'pieces', alt: 'Original artwork', name: 'Original art page', px: 2400,
+        empty: 'The first original pieces are on their way. Check back soon!',
+        hint: 'Pieces are never cropped. For the best detail, upload scans or photos at least 1500 px wide, trimmed to the edge of the paper.' }
+    };
+    const GL_STATUS = { available: 'Available', reserved: 'Reserved', sold: 'Sold', nfs: 'Not for sale' };
+    let glKind = 'gallery';
+    let glNextFilter = '';           // artist to show when the page opens (link from the artist's section)
+    const glSizeKey = () => glKind === 'gallery' ? 'se_gallery_large' : 'se_originals_large';
+    function glReadSize() {          // original pieces start big; cards start in the compact grid
+      let v = null;
+      try { v = localStorage.getItem(glSizeKey()); } catch (e) { /* storage unavailable */ }
+      return v === null ? glKind === 'originals' : v === '1';
+    }
+    function glRouteKind() {
+      const m = location.hash.match(/^#\/?(gallery|original-art)(\/|$)/i);
+      return m ? (m[1].toLowerCase() === 'gallery' ? 'gallery' : 'originals') : '';
+    }
+    const glHash = () => '#' + GL_KINDS[glKind].path;
+    const GL_CARD_RATIO = 5 / 7;
+    const glLocal = {};              // previews of files uploaded in this session (the site takes a few seconds to deploy them)
+    let glFilter = 'All';
+    let glLarge = glReadSize();
+    let glList = [];                 // cards shown in the viewer (respects the active filter)
+    let glIdx = -1;                  // open card, -1 = viewer closed
+    let glPushed = false;            // the viewer added a history entry (so the phone's back button closes it)
+    let glReturnFocus = null;
+    let glReplaceIdx = -1;
+    let glNewId = '';
+    let glPickBack = false;          // the next file picked is the reverse side of card glReplaceIdx
+    const glFlipped = new Set();     // ids of the cards currently showing their back
+    let glHomeY = null, glCarX = 0;  // where the visitor was on the home page before opening a card
+
+    function getGallery(forEdit, kind = glKind) {
+      const defaults = GL_KINDS[kind].defaults;
+      let g = siteData[kind];
+      if (!g) {
+        if (!forEdit) return defaults;
+        g = siteData[kind] = JSON.parse(JSON.stringify(defaults));
+      }
+      Object.keys(defaults).forEach((k) => { if (g[k] === undefined) g[k] = JSON.parse(JSON.stringify(defaults[k])); });
+      if (!Array.isArray(g.items)) g.items = [];
+      return g;
+    }
+    function galleryItems(kind = glKind) { return getGallery(isEditMode, kind).items.filter((it) => it && it.url); }
+    function galleryIsPublic(kind = glKind) { return getGallery(false, kind).enabled !== false && galleryItems(kind).length > 0; }
+    function galleryRouteId() {
+      const m = location.hash.match(/^#\/?(?:gallery|original-art)\/([\w-]+)/i);
+      return m && glRouteKind() === glKind ? m[1] : '';
+    }
+    // Link from an artist's section to their original pieces
+    function openOriginals(artistName) { glNextFilter = artistName; location.hash = '#original-art'; }
+    function renderOriginalsButton(artist) {
+      if (!galleryIsPublic('originals')) return '';
+      const name = artist.name.trim();
+      const n = galleryItems('originals').filter((it) => (it.artist || '').trim() === name).length;
+      return n ? `<button type="button" onclick="openOriginals('${escapeHtml(name).replace(/'/g, "\\'")}')" class="btn-outline is-orig">Original art (${n})</button>` : '';
+    }
+    function glSrc(u) { return (pendingUploads[u] && pendingUploads[u].previewUrl) || glLocal[u] || u; }
+    function glRatio(it) { return it.w > 0 && it.h > 0 ? it.w / it.h : GL_CARD_RATIO; }
+    function glIsCard(it) { if (glKind === 'originals') return false; const r = glRatio(it); const q = r > 1 ? 1 / r : r; return q > 0.69 && q < 0.74; }
+    function glAlt(it) { return [it.title, it.artist].filter(Boolean).join(', by ') || GL_KINDS[glKind].alt; }
+    function updateGallery(field, value) { getGallery(true)[field] = value; markDirty(); }
+
+    // Picture box with the image's own proportions, sized to fit whole inside a slot of ratio `slot`
+    function glPicHtml(it, slot, eager, extraStyle) {
+      const r = glRatio(it);
+      const width = Math.min(100, (r / slot) * 100);
+      const small = glSrc(it.thumb || it.url), big = glSrc(it.url);
+      const local = /^data:/.test(small) || /^data:/.test(big);
+      const srcset = !local && it.thumb && it.w && it.tw
+        ? ` srcset="${escapeHtml(small)} ${it.tw}w, ${escapeHtml(big)} ${it.w}w" sizes="${glLarge ? '(min-width:1024px) 400px, (min-width:640px) 46vw, 94vw' : '(min-width:1024px) 300px, (min-width:640px) 31vw, 46vw'}"` : '';
+      return `<span class="gl-pic${glIsCard(it) ? ' is-card' : ''}" style="${slot ? `width:${width.toFixed(2)}%;` : ''}aspect-ratio:${r.toFixed(4)};${extraStyle || ''}">
+        <span class="gl-turn"><span class="gl-face"><img src="${escapeHtml(small)}"${srcset} alt="${escapeHtml(glAlt(it))}" ${eager ? '' : 'loading="lazy"'} decoding="async" onerror="this.style.visibility='hidden'" /></span>${glBackHtml(it, it.backThumb)}</span></span>`;
+    }
+    // The reverse is only downloaded when someone is about to flip the card
+    function glBackHtml(it, src) {
+      return it.back ? `<span class="gl-face is-back"><img data-back="${escapeHtml(glSrc(src || it.back))}" alt="Back of ${escapeHtml(glAlt(it))}" /></span>` : '';
+    }
+    function glFlipBtn(it) {
+      return it.back ? `<button type="button" class="gl-flip" data-gl-flip="${escapeHtml(it.id)}" aria-pressed="${glFlipped.has(it.id)}" aria-label="Flip card" title="Flip card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12V9a2 2 0 012-2h13M16 4l3 3-3 3M20 12v3a2 2 0 01-2 2H5M8 20l-3-3 3-3"/></svg></button>` : '';
+    }
+    function glPieceFacts(it) {
+      const st = GL_STATUS[it.status] ? it.status : 'available';
+      const facts = [it.medium, it.size].filter(Boolean).join(' · ');
+      const price = it.price && (st === 'available' || st === 'reserved') ? `<strong>${escapeHtml(it.price)}</strong>` : '';
+      return `${facts ? `<span class="gl-facts">${escapeHtml(facts)}</span>` : ''}<span class="gl-deal">${price}<span class="gl-status is-${st}">${GL_STATUS[st]}</span></span>`;
+    }
+    function glTileHtml(it, eager) {
+      const wide = glRatio(it) > 1.1;
+      return `<div class="gl-tile${wide ? ' is-wide' : ''}${it.back ? ' has-back' : ''}${glFlipped.has(it.id) ? ' is-flipped' : ''}" data-gl-card="${escapeHtml(it.id)}">
+          <div class="gl-slot"><button type="button" class="gl-open gl-slot" data-gl-open="${escapeHtml(it.id)}" aria-label="View ${escapeHtml(glAlt(it))}">${glPicHtml(it, wide ? 1.49 : GL_CARD_RATIO, eager)}</button>${glFlipBtn(it)}</div>
+          ${it.title || it.artist || glKind === 'originals' ? `<p class="gl-cap">${it.title ? `<b>${escapeHtml(it.title)}</b>` : ''}${it.artist ? `<i>${escapeHtml(it.artist)}</i>` : ''}${glKind === 'originals' ? glPieceFacts(it) : ''}</p>` : ''}
+        </div>`;
+    }
+    function glLoadBacks(root) {
+      return Promise.all([...root.querySelectorAll('img[data-back]')].map((img) => {
+        img.src = img.dataset.back;
+        img.removeAttribute('data-back');
+        return img.decode().catch(() => {});
+      }));
+    }
+    async function flipGalleryCard(id) {
+      const els = [...document.querySelectorAll('[data-gl-card]')].filter((el) => el.dataset.glCard === id);
+      await Promise.all(els.map(glLoadBacks));
+      const on = !glFlipped.has(id);
+      if (on) glFlipped.add(id); else glFlipped.delete(id);
+      els.forEach((el) => {
+        el.classList.toggle('is-flipped', on);
+        const b = el.querySelector('[data-gl-flip]');
+        if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    document.addEventListener('pointerover', (e) => {
+      const b = e.target.closest && e.target.closest('[data-gl-flip]');
+      if (b) glLoadBacks(b.closest('[data-gl-card]'));
+    });
+    document.addEventListener('click', (e) => {
+      const f = e.target.closest('[data-gl-flip]');
+      const o = e.target.closest('[data-gl-open]');
+      if (f) flipGalleryCard(f.dataset.glFlip);
+      else if (o) openGalleryCard(o);
+    });
+    function openGalleryCard(btn) {
+      const id = btn.dataset.glOpen;
+      if (isEditMode) { location.hash = glHash(); return; }
+      const fromHome = currentView() === 'home';
+      if (fromHome) { glHomeY = window.scrollY; glFilter = 'All'; }
+      try { history.pushState(null, '', glHash() + '/' + id); } catch (e) { location.hash = glHash() + '/' + id; }   // some previews block pushState
+      if (fromHome) applyRoute(true); else syncGalleryViewer();
+      glPushed = true;
+      glReturnFocus = btn;
+    }
+
+    // ---- Home teaser ----
+    function renderGalleryTeaser() {
+      const el = document.getElementById('gallery-teaser');
+      if (!el || glKind !== 'gallery') return;
+      const g = getGallery(isEditMode);
+      const on = g.showTeaser !== false && galleryIsPublic();
+      el.hidden = !on && !isEditMode;
+      el.classList.toggle('is-off', !on);
+      if (el.hidden) { el.innerHTML = ''; return; }
+      const cards = galleryItems();
+      const ed = (f) => isEditMode ? `data-placeholder="${f}" ${editAttrs(`updateGallery('${f}', readEditableText(this))`)}` : '';
+      const arrow = (cls, label, d) => `<button type="button" class="gl-car-btn ${cls}" aria-label="${label}" onclick="scrollGalleryCarousel(${cls === 'prev' ? -1 : 1})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="${d}"/></svg></button>`;
+      el.innerHTML = `<div class="gl-t-in">
+          <div class="gl-t-head">
+            <div>
+              <h2 class="gl-t-title" ${ed('teaserTitle')}>${escapeHtml(g.teaserTitle)}</h2>
+              <p class="gl-t-text" ${ed('teaserText')}>${escapeHtml(g.teaserText)}</p>
+            </div>
+            ${isEditMode
+              ? `<div><span class="gl-t-btn"><span ${ed('teaserButton')}>${escapeHtml(g.teaserButton)}</span></span> <a class="gl-t-btn" href="#gallery">✎ Edit gallery</a></div>`
+              : `<a class="gl-t-btn" href="#gallery">${escapeHtml(g.teaserButton)}</a>`}
+          </div>
+          ${cards.length ? `<div class="gl-car" id="gl-car">
+            <div class="gl-car-track" id="gl-car-track">${cards.map((it) => glTileHtml(it, false)).join('')}</div>
+            <div class="gl-car-nav">${arrow('prev', 'Previous cards', 'M15 5l-7 7 7 7')}<span class="gl-car-pos" id="gl-car-pos"></span>${arrow('next', 'Next cards', 'M9 5l7 7-7 7')}</div>
+          </div>` : ''}
+        </div>`;
+      const track = document.getElementById('gl-car-track');
+      if (!track) return;
+      track.addEventListener('scroll', updateGalleryCarousel, { passive: true });
+      new ResizeObserver(updateGalleryCarousel).observe(track);
+      track.scrollTo({ left: glCarX, behavior: 'instant' });
+      updateGalleryCarousel();
+    }
+    function scrollGalleryCarousel(dir) {
+      const track = document.getElementById('gl-car-track');
+      const tiles = [...track.children];
+      const phone = window.innerWidth < 640;
+      const left = track.getBoundingClientRect().left;
+      // Phones move one card at a time; larger screens move by a full page of cards
+      const mid = left + track.clientWidth / 2;
+      let to;
+      if (phone) {
+        const cur = tiles.reduce((best, t, i) => { const r = t.getBoundingClientRect(), d = Math.abs((r.left + r.right) / 2 - mid); return d < best.d ? { d, i } : best; }, { d: Infinity, i: 0 }).i;
+        const r = tiles[Math.max(0, Math.min(tiles.length - 1, cur + dir))].getBoundingClientRect();
+        to = track.scrollLeft + (r.left + r.right) / 2 - mid;
+      } else to = track.scrollLeft + dir * track.clientWidth;
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollTo({ left: to, behavior: calm ? 'instant' : 'smooth' });
+    }
+    function updateGalleryCarousel() {
+      const track = document.getElementById('gl-car-track');
+      if (!track || !track.clientWidth) return;
+      const max = track.scrollWidth - track.clientWidth;
+      const car = document.getElementById('gl-car');
+      if (car.classList.contains('is-short') !== (max <= 4)) car.classList.toggle('is-short', max <= 4);
+      if (currentView() === 'home') glCarX = track.scrollLeft;
+      car.querySelector('.prev').disabled = track.scrollLeft <= 4;
+      car.querySelector('.next').disabled = track.scrollLeft >= max - 4;
+      const mid = track.getBoundingClientRect().left + track.clientWidth / 2;
+      const n = track.scrollLeft >= max - 4 ? track.children.length : track.scrollLeft <= 4 ? 1
+        : [...track.children].filter((t) => { const r = t.getBoundingClientRect(); return r.left < mid; }).length;
+      document.getElementById('gl-car-pos').textContent = `${n} / ${track.children.length}`;
+    }
+
+    // ---- Page ----
+    function renderGallery() {
+      const el = document.getElementById('gallery-page');
+      if (!el) return;
+      const kind = glRouteKind();
+      const active = !!kind && (isEditMode || getGallery(false, kind).enabled !== false);
+      const next = active ? kind : 'gallery';
+      if (next !== glKind) { hideGalleryViewer(); glKind = next; glFilter = 'All'; glLarge = glReadSize(); glNewId = ''; }
+      if (active && glNextFilter) { glFilter = glNextFilter; }
+      glNextFilter = '';
+      document.body.classList.toggle('gallery-view', active);
+      document.body.classList.toggle('orig-view', active && kind === 'originals');
+      el.setAttribute('aria-label', kind === 'originals' ? 'Original art' : 'Card gallery');
+      if (!active) { hideGalleryViewer(); el.hidden = true; el.innerHTML = ''; return; }
+      el.hidden = false;
+      const g = getGallery(isEditMode);
+      const ed = (f) => isEditMode ? `data-placeholder="${f}" ${editAttrs(`updateGallery('${f}', readEditableText(this))`)}` : '';
+      el.innerHTML = `<div class="gl-wrap">
+          <a class="bp-back" href="#">← Back to southern eclipse</a>
+          <p class="sec-kicker" ${ed('kicker')}>${escapeHtml(g.kicker)}</p>
+          <h1 class="gl-title" ${ed('title')}>${escapeHtml(g.title)}</h1>
+          ${g.intro || isEditMode ? `<p class="gl-intro" ${ed('intro').replace('data-placeholder="intro"', '')}>${isEditMode ? editableHtml(g.intro) : formatRichText(g.intro)}</p>` : ''}
+          <div id="gl-body"></div>
+        </div>`;
+      renderGalleryBody();
+      syncGalleryViewer();
+    }
+
+    function renderGalleryBody() {
+      const body = document.getElementById('gl-body');
+      if (!body) return;
+      if (isEditMode) { renderGalleryEditor(body); return; }
+      const all = galleryItems();
+      if (!all.length) { body.innerHTML = `<p class="gl-empty">${GL_KINDS[glKind].empty}</p>`; glList = []; return; }
+
+      const counts = new Map();
+      all.forEach((it) => { const a = (it.artist || '').trim(); if (a) counts.set(a, (counts.get(a) || 0) + 1); });
+      if (glFilter !== 'All' && !counts.has(glFilter)) glFilter = 'All';
+      glList = glFilter === 'All' ? all : all.filter((it) => (it.artist || '').trim() === glFilter);
+
+      const chip = (name, n) => `<button type="button" class="gl-chip" data-gl-filter="${escapeHtml(name)}" aria-pressed="${glFilter === name}">${escapeHtml(name)}<span>${n}</span></button>`;
+      const left = counts.size > 1
+        ? `<div class="gl-chips" role="group" aria-label="Filter by artist">${chip('All', all.length)}${[...counts].map(([a, n]) => chip(a, n)).join('')}</div>`
+        : `<p class="gl-count">${all.length} ${all.length === 1 ? GL_KINDS[glKind].one : GL_KINDS[glKind].many}</p>`;
+      const scroll = body.querySelector('.gl-chips') ? body.querySelector('.gl-chips').scrollLeft : 0;
+
+      body.innerHTML = `
+        <div class="gl-bar">${left}
+          <div class="gl-sizes" role="group" aria-label="Picture size">
+            <button type="button" class="gl-size" data-gl-size="0" aria-pressed="${!glLarge}" aria-label="More per row" title="More per row"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg></button>
+            <button type="button" class="gl-size" data-gl-size="1" aria-pressed="${glLarge}" aria-label="Bigger pictures" title="Bigger pictures"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1h10v14H3z"/></svg></button>
+          </div>
+        </div>
+        <div class="gl-grid${glLarge ? ' is-large' : ''}">${glList.map((it, i) => glTileHtml(it, i < 4)).join('')}</div>`;
+      const chips = body.querySelector('.gl-chips');
+      if (chips) chips.scrollLeft = scroll;
+    }
+
+    document.getElementById('gallery-page').addEventListener('click', (e) => {
+      const f = e.target.closest('[data-gl-filter]');
+      const s = e.target.closest('[data-gl-size]');
+      if (f || s) {
+        if (f) glFilter = f.dataset.glFilter;
+        else {
+          glLarge = s.dataset.glSize === '1';
+          try { localStorage.setItem(glSizeKey(), glLarge ? '1' : '0'); } catch (err) { /* storage unavailable */ }
+        }
+        renderGalleryBody();
+        const back = f ? [...document.querySelectorAll('[data-gl-filter]')].find((b) => b.dataset.glFilter === glFilter) : document.querySelector(`[data-gl-size="${glLarge ? 1 : 0}"]`);
+        if (back) back.focus({ preventScroll: true });
+        // If the visitor was far down the page, bring the start of the new results into view
+        const grid = document.querySelector('.gl-grid');
+        if (f && grid.getBoundingClientRect().top < 100) window.scrollTo({ top: grid.getBoundingClientRect().top + window.scrollY - 150, behavior: 'instant' });
+      }
+    });
+
+    // ---- Full-screen viewer ----
+    const glViewer = document.getElementById('gl-viewer');
+    const glTrack = document.getElementById('gl-v-track');
+    const glZoomEl = document.getElementById('gl-v-zoom');
+
+    // Opens, moves or closes the viewer so that it matches the address (#gallery/card-id)
+    function syncGalleryViewer() {
+      const id = isEditMode ? '' : galleryRouteId();
+      if (id && !glList.some((it) => it.id === id) && galleryItems().some((it) => it.id === id)) { glFilter = 'All'; renderGalleryBody(); }
+      const i = id ? glList.findIndex((it) => it.id === id) : -1;
+      if (i === -1) { hideGalleryViewer(); return; }
+      if (glIdx === -1) {
+        glTrack.innerHTML = glList.map((it) => {
+          const r = glRatio(it).toFixed(4);
+          return `<div class="gl-v-slide${it.back ? ' has-back' : ''}${glFlipped.has(it.id) ? ' is-flipped' : ''}" data-gl-card="${escapeHtml(it.id)}"><div class="gl-v-fit"><div class="gl-pic gl-v-pic${glIsCard(it) ? ' is-card' : ''}" style="--r:${r};">
+              <span class="gl-turn"><span class="gl-face"><img data-src="${escapeHtml(glSrc(it.url))}" data-thumb="${escapeHtml(glSrc(it.thumb || it.url))}" alt="${escapeHtml(glAlt(it))}" /></span>${glBackHtml(it, it.back)}</span>${glFlipBtn(it)}</div></div></div>`;
+        }).join('');
+        glViewer.hidden = false;
+        document.body.classList.add('gl-lock');
+        ['main-header', 'gallery-page', 'site-footer'].forEach((x) => { document.getElementById(x).inert = true; });
+        document.getElementById('gl-v-close').focus({ preventScroll: true });
+      }
+      showGalleryCard(i);
+      glTrack.scrollTo({ left: i * glTrack.clientWidth, behavior: 'instant' });
+    }
+
+    function showGalleryCard(i) {
+      glIdx = i;
+      const it = glList[i];
+      closeGalleryZoom();
+      if (glFlipped.has(it.id)) glLoadBacks(glTrack.children[i]);
+      // Load the open card and its neighbours only (saves data on phones)
+      [i, i + 1, i - 1].forEach((n) => {
+        const img = glTrack.children[n] && glTrack.children[n].querySelector('img[data-src]');
+        if (!img) return;
+        img.parentElement.style.backgroundImage = `url("${img.dataset.thumb}")`;
+        img.src = img.dataset.src;
+        img.removeAttribute('data-src');
+      });
+      document.getElementById('gl-v-count').textContent = `${i + 1} / ${glList.length}`;
+      document.getElementById('gl-v-title').textContent = it.title || it.artist || GL_KINDS[glKind].alt;
+      document.getElementById('gl-v-artist').textContent = it.title ? (it.artist || '') : '';
+      const orig = glKind === 'originals';
+      const facts = document.getElementById('gl-v-facts');
+      facts.hidden = !orig;
+      facts.innerHTML = orig ? glPieceFacts(it) : '';
+      document.getElementById('gl-v-ask').textContent = !orig ? 'Ask about this card' : it.status === 'sold' || it.status === 'nfs' ? 'Ask for a similar piece' : 'Ask about this piece';
+      document.getElementById('gl-v-note').innerHTML = formatRichText(it.note || '');
+      document.getElementById('gl-v-note').hidden = !it.note;
+      const artist = siteData.artists.find((a) => a.name.trim() === (it.artist || '').trim());
+      const more = document.getElementById('gl-v-more');
+      more.hidden = !artist;
+      more.style.display = artist ? '' : 'none';
+      document.getElementById('gl-v-prev').disabled = i === 0;
+      document.getElementById('gl-v-next').disabled = i === glList.length - 1;
+    }
+
+    function hideGalleryViewer() {
+      if (glIdx === -1) return;
+      glIdx = -1;
+      glPushed = false;
+      closeGalleryZoom();
+      glViewer.hidden = true;
+      glTrack.innerHTML = '';
+      document.body.classList.remove('gl-lock');
+      ['main-header', 'gallery-page', 'site-footer'].forEach((x) => { document.getElementById(x).inert = false; });
+      if (glReturnFocus && glReturnFocus.isConnected) glReturnFocus.focus({ preventScroll: true });
+      glReturnFocus = null;
+    }
+    function closeGalleryViewer() {
+      if (glPushed) { history.back(); return; }   // popstate closes it
+      try { history.replaceState(null, '', glHash()); } catch (e) { location.hash = glHash(); }
+      hideGalleryViewer();
+    }
+    function stepGallery(dir) {
+      const n = glIdx + dir;
+      if (glIdx === -1 || n < 0 || n >= glList.length) return;
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      glTrack.scrollTo({ left: n * glTrack.clientWidth, behavior: calm ? 'instant' : 'smooth' });
+    }
+    window.addEventListener('popstate', () => { if (document.body.classList.contains('gallery-view')) syncGalleryViewer(); });
+    glTrack.addEventListener('scroll', () => {
+      if (glIdx === -1 || !glTrack.clientWidth) return;
+      const n = Math.max(0, Math.min(glList.length - 1, Math.round(glTrack.scrollLeft / glTrack.clientWidth)));
+      if (n === glIdx) return;
+      showGalleryCard(n);
+      clearTimeout(glTrack._t);
+      glTrack._t = setTimeout(() => { try { if (glIdx !== -1) history.replaceState(null, '', glHash() + '/' + glList[glIdx].id); } catch (e) { /* preview */ } }, 200);
+    }, { passive: true });
+    let glTrackW = 0;
+    new ResizeObserver(() => {   // rotating the phone keeps the same card on screen
+      const w = glTrack.clientWidth;
+      if (glIdx !== -1 && glTrackW && w && w !== glTrackW) { const keep = glIdx; glTrack.scrollTo({ left: keep * w, behavior: 'instant' }); closeGalleryZoom(); }
+      glTrackW = w;
+    }).observe(glTrack);
+
+    function openGalleryZoom(px, py) {
+      if (glIdx === -1) return;
+      const card = glList[glIdx];
+      const it = card.back && glFlipped.has(card.id) ? { ...card, url: card.back, w: card.backW, h: card.backH } : card;
+      const pic = glTrack.children[glIdx].querySelector('.gl-v-pic');
+      const img = document.createElement('img');
+      img.alt = glAlt(it);
+      const w = Math.round(Math.max(pic.clientWidth * 2, (it.w || 0) / (window.devicePixelRatio || 1)));
+      img.width = w; img.height = Math.round(w / glRatio(it));
+      img.src = glSrc(it.url);
+      glZoomEl.innerHTML = '';
+      glZoomEl.appendChild(img);
+      glZoomEl.hidden = false;
+      glZoomEl.scrollLeft = (glZoomEl.scrollWidth - glZoomEl.clientWidth) * px;
+      glZoomEl.scrollTop = (glZoomEl.scrollHeight - glZoomEl.clientHeight) * py;
+      document.getElementById('gl-v-zoombtn').setAttribute('aria-pressed', 'true');
+    }
+    function closeGalleryZoom() {
+      glZoomEl.hidden = true;
+      glZoomEl.innerHTML = '';
+      document.getElementById('gl-v-zoombtn').setAttribute('aria-pressed', 'false');
+    }
+    glTrack.addEventListener('click', (e) => {
+      const pic = e.target.closest('.gl-v-pic');
+      if (!pic || e.target.closest('[data-gl-flip]')) return;
+      const r = pic.getBoundingClientRect();
+      openGalleryZoom((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    });
+    glZoomEl.addEventListener('click', closeGalleryZoom);
+    glZoomEl.addEventListener('pointermove', (e) => {   // mouse: the card follows the pointer. Touch: native drag
+      if (e.pointerType !== 'mouse') return;
+      const r = glZoomEl.getBoundingClientRect();
+      glZoomEl.scrollLeft = (glZoomEl.scrollWidth - r.width) * ((e.clientX - r.left) / r.width);
+      glZoomEl.scrollTop = (glZoomEl.scrollHeight - r.height) * ((e.clientY - r.top) / r.height);
+    });
+    document.getElementById('gl-v-zoombtn').addEventListener('click', () => (glZoomEl.hidden ? openGalleryZoom(0.5, 0.2) : closeGalleryZoom()));
+    document.getElementById('gl-v-close').addEventListener('click', closeGalleryViewer);
+    document.getElementById('gl-v-prev').addEventListener('click', () => stepGallery(-1));
+    document.getElementById('gl-v-next').addEventListener('click', () => stepGallery(1));
+    document.getElementById('gl-v-ask').addEventListener('click', () => {
+      const it = glList[glIdx];
+      openInquiryModal({ artistName: it.artist || 'Southern Eclipse Agency', pieceTitle: glKind === 'originals'
+        ? 'Original art: ' + (it.title || 'piece ' + (glIdx + 1)) + (it.price && it.status !== 'sold' && it.status !== 'nfs' ? ` (${it.price})` : '') + (it.status === 'sold' ? ' (sold, asking for a similar one)' : '')
+        : 'Gallery: ' + (it.title || 'card ' + (glIdx + 1)) });
+    });
+    document.getElementById('gl-v-more').addEventListener('click', () => {
+      const it = glList[glIdx];
+      const artist = siteData.artists.find((a) => a.name.trim() === (it.artist || '').trim());
+      if (!artist) return;
+      selectedCountry = 'All'; inStockOnly = false;
+      document.getElementById('toggle-instock').checked = false;
+      renderFilters(); renderArtists();
+      goToSection('artist-' + artist.id);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (glIdx === -1 || !document.getElementById('inquiry-modal').classList.contains('hidden')) return;
+      if (e.key === 'Escape') { if (!glZoomEl.hidden) closeGalleryZoom(); else closeGalleryViewer(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepGallery(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); stepGallery(1); }
+    });
+
+    // ---- Editor ----
+    function renderGalleryEditor(body) {
+      const g = getGallery(true);
+      const K = GL_KINDS[glKind];
+      const orig = glKind === 'originals';
+      const names = [...new Set(siteData.artists.map((a) => a.name.trim()).concat(g.items.map((it) => (it.artist || '').trim())))].filter(Boolean);
+      const n = g.items.length;
+      body.innerHTML = `
+        <div class="gl-tools">
+          <button type="button" class="gl-add" onclick="pickGalleryFile(-1)">+ Upload ${K.one}</button>
+          <label><input type="checkbox" ${g.enabled !== false ? 'checked' : ''} onchange="updateGallery('enabled', this.checked)" /> ${orig ? 'Page' : 'Gallery'} is public</label>
+          ${orig ? '' : `<label><input type="checkbox" ${g.showTeaser !== false ? 'checked' : ''} onchange="updateGallery('showTeaser', this.checked); renderGalleryTeaser()" /> Promote it on the home page</label>`}
+          <p class="gl-hint">${n} ${n === 1 ? K.one : K.many}. ${n ? '' : `Visitors will not see the ${K.name} until you publish the first one. `}${K.hint}</p>
+        </div>
+        <datalist id="gl-artists">${names.map((a) => `<option value="${escapeHtml(a)}"></option>`).join('')}</datalist>
+        <div class="gl-edit-grid">${g.items.map((it, i) => `
+          <div class="gl-ecard${it.id === glNewId ? ' is-new' : ''}" id="gle-${escapeHtml(it.id)}">
+            <div class="gl-eimgs">
+              <span class="gl-slot">${glPicHtml({ ...it, back: '' }, GL_CARD_RATIO, false)}</span>
+              ${it.back ? `<span class="gl-slot">${glPicHtml({ url: it.back, thumb: it.backThumb, w: it.backW, h: it.backH, title: 'Back' }, GL_CARD_RATIO, false)}</span>` : ''}
+            </div>
+            <div class="gl-erow is-files">
+              <button type="button" onclick="pickGalleryFile(${i})">Replace${it.back ? ' front' : ' image'}</button>
+              ${it.back
+                ? `<button type="button" onclick="pickGalleryFile(${i}, true)">Replace back</button><button type="button" class="is-del" onclick="removeGalleryBack(${i})">Remove back</button>`
+                : `<button type="button" class="gl-eback" onclick="pickGalleryFile(${i}, true)">+ Add back (flip)</button>`}
+            </div>
+            <label>${orig ? 'Title' : 'Card name'}<input type="text" value="${escapeHtml(it.title || '')}" oninput="updateGalleryItem(${i}, 'title', this.value)" /></label>
+            <label>Artist<input type="text" list="gl-artists" autocomplete="off" value="${escapeHtml(it.artist || '')}" oninput="updateGalleryItem(${i}, 'artist', this.value)" /></label>
+            ${orig ? `
+            <label>Technique<input type="text" placeholder="Pencil on paper" value="${escapeHtml(it.medium || '')}" oninput="updateGalleryItem(${i}, 'medium', this.value)" /></label>
+            <div class="gl-e2">
+              <label>Size<input type="text" placeholder="21 × 29 cm" value="${escapeHtml(it.size || '')}" oninput="updateGalleryItem(${i}, 'size', this.value)" /></label>
+              <label>Price<input type="text" placeholder="$120 USD" value="${escapeHtml(it.price || '')}" oninput="updateGalleryItem(${i}, 'price', this.value)" /></label>
+            </div>
+            <label>Status<select onchange="updateGalleryItem(${i}, 'status', this.value)">${Object.entries(GL_STATUS).map(([k, v]) => `<option value="${k}" ${(it.status || 'available') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>` : ''}
+            <label>Note (optional)<textarea rows="2" oninput="updateGalleryItem(${i}, 'note', this.value)">${escapeHtml(it.note || '')}</textarea></label>
+            <div class="gl-erow">
+              <button type="button" aria-label="Move earlier" title="Move earlier" onclick="moveGalleryItem(${i}, ${i - 1})">←</button>
+              <input type="number" min="1" max="${n}" value="${i + 1}" aria-label="Position" title="Position" onchange="moveGalleryItem(${i}, this.value - 1)" />
+              <button type="button" aria-label="Move later" title="Move later" onclick="moveGalleryItem(${i}, ${i + 1})">→</button>
+              <button type="button" class="is-del" aria-label="Delete" title="Delete" onclick="deleteGalleryItem(${i})">✕</button>
+            </div>
+          </div>`).join('')}
+          <button type="button" class="gl-drop" onclick="pickGalleryFile(-1)">+ Upload ${K.one}<small>or drop the image here</small></button>
+        </div>`;
+      const drop = body.querySelector('.gl-drop');
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-over'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+      drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('is-over'); glReplaceIdx = -1; glPickBack = false; addGalleryFiles(e.dataTransfer.files); });
+    }
+    function updateGalleryItem(i, field, value) {
+      const it = getGallery(true).items[i];
+      if (it) { it[field] = value.trim(); markDirty(); }
+    }
+    function moveGalleryItem(from, to) {
+      const a = getGallery(true).items;
+      to = Math.max(0, Math.min(a.length - 1, Math.round(Number(to)) || 0));
+      if (from !== to) { a.splice(to, 0, a.splice(from, 1)[0]); markDirty(); }
+      renderGalleryBody();
+    }
+    async function deleteGalleryItem(i) {
+      if (!await customConfirm(`Remove ${GL_KINDS[glKind].one}`, `Remove this ${GL_KINDS[glKind].one} from the ${GL_KINDS[glKind].name}?`)) return;
+      const [gone] = getGallery(true).items.splice(i, 1);
+      if (gone) dropPending(gone.url, gone.thumb, gone.back, gone.backThumb);
+      markDirty();
+      renderGalleryBody();
+    }
+    function dropPending(...paths) { paths.forEach((p) => { if (p) delete pendingUploads[p]; }); }
+    function removeGalleryBack(i) {
+      const it = getGallery(true).items[i];
+      dropPending(it.back, it.backThumb);
+      ['back', 'backThumb', 'backW', 'backH'].forEach((k) => delete it[k]);
+      glFlipped.delete(it.id);
+      markDirty();
+      renderGalleryBody();
+    }
+    function pickGalleryFile(replaceIdx, back) {
+      glPickBack = !!back;
+      glReplaceIdx = replaceIdx;
+      const input = document.getElementById('gallery-file-input');
+      input.multiple = replaceIdx < 0;
+      input.click();
+    }
+    async function prepareGalleryCard(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const base = `images/gallery-${slugify(file.name.replace(/\.[^.]+$/, ''))}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const make = (max, quality, path) => {
+          const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL('image/webp', quality);
+          pendingUploads[path] = { base64: dataUrl.split(',')[1], previewUrl: dataUrl };
+          glLocal[path] = dataUrl;
+          return c;
+        };
+        const full = make(GL_KINDS[glKind].px, 0.88, base + '.webp');
+        const thumb = make(900, 0.8, base + '-s.webp');
+        return { url: base + '.webp', thumb: base + '-s.webp', w: full.width, h: full.height, tw: thumb.width };
+      } finally { URL.revokeObjectURL(url); }
+    }
+    async function addGalleryFiles(files) {
+      const list = Array.from(files || []);
+      if (!list.length) return;
+      const g = getGallery(true);
+      const target = glReplaceIdx >= 0 ? g.items[glReplaceIdx] : null;
+      let ok = 0; const bad = [];
+      showToast('Preparing image...', 'working');
+      for (const f of target ? list.slice(0, 1) : list) {
+        try {
+          const pic = await prepareGalleryCard(f);
+          if (target && glPickBack) {
+            dropPending(target.back, target.backThumb);
+            Object.assign(target, { back: pic.url, backThumb: pic.thumb, backW: pic.w, backH: pic.h });
+            glNewId = target.id;
+          } else if (target) {
+            dropPending(target.url, target.thumb);
+            Object.assign(target, pic);
+            glNewId = target.id;
+          } else {
+            const last = g.items[g.items.length - 1];   // uploading a batch from one artist: keep their name filled in
+            glNewId = 'card-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+            g.items.push({ id: glNewId, ...pic, title: '', artist: last ? (last.artist || '') : '', note: '', ...(g === siteData.originals ? { medium: '', size: '', price: '', status: 'available' } : {}) });
+          }
+          ok++;
+        } catch (e) { bad.push(f.name); }
+      }
+      if (ok) {
+        markDirty();
+        renderGalleryBody(); renderGalleryTeaser();
+        const card = document.getElementById('gle-' + glNewId);
+        if (card) { card.scrollIntoView({ block: 'center' }); if (!target) card.querySelector('input').focus({ preventScroll: true }); }
+      }
+      if (bad.length) showToast(`Could not read ${bad.join(', ')}. Use JPG, PNG or WEBP.`, 'error');
+      else showToast(target ? (glPickBack ? 'Back side saved' : 'Image replaced') + ' (click Publish Changes to save)' : GL_KINDS[glKind].one.replace(/^./, (x) => x.toUpperCase()) + ' added (click Publish Changes to save)');
+    }
+    document.getElementById('gallery-file-input').addEventListener('change', (e) => { addGalleryFiles(e.target.files); e.target.value = ''; });
 
     // =======================================================================
     // Rich text toolbar (bold / italic / underline / link) for text blocks in edit mode
@@ -5124,12 +6101,14 @@
         { label: 'How it works', id: 'trust-section' },
         { label: 'About', id: 'about-section' }
       ];
+      if (isEditMode || galleryIsPublic('gallery')) items.push({ label: 'Gallery', href: '#gallery' });
+      if (isEditMode || galleryIsPublic('originals')) items.push({ label: 'Original art', href: '#original-art', accent: true, cls: 'is-orig' });
       if (isEditMode || (siteData.booster && siteData.booster.enabled !== false)) {
         items.push({ label: 'First Series', href: '#booster', accent: true });
       }
       const mk = (it, cls) => it.id
         ? `<a href="#${it.id}" data-nav="${it.id}" class="${cls}">${escapeHtml(it.label)}</a>`
-        : `<a href="${it.href}" data-navlink class="${cls}${it.accent ? ' is-accent' : ''}">${escapeHtml(it.label)}</a>`;
+        : `<a href="${it.href}" data-navlink ${it.href === '#' + currentView() ? 'aria-current="page" ' : ''}class="${cls}${it.accent ? ' is-accent' : ''}${it.cls ? ' ' + it.cls : ''}">${escapeHtml(it.label)}</a>`;
       const hc = document.getElementById('hero-cta-wrap');
       if (hc) hc.innerHTML = items.some((it) => it.href === '#booster') ? '<a class="hero-cta" href="#booster" data-navlink>Get your boosters here! →</a>' : '';
       const d = document.getElementById('hdr-nav');
@@ -5153,7 +6132,7 @@
         const el = document.getElementById(id);
         if (el) el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       };
-      if (document.body.classList.contains('booster-view')) {
+      if (currentView() !== 'home') {
         history.pushState(null, '', location.pathname + location.search);
         applyRoute(false);
         requestAnimationFrame(() => { go(); setTimeout(go, 450); });
@@ -5708,9 +6687,12 @@
 
     async function openMoxfieldModal(artistIdx, collection, itemIdx) {
       const artist = siteData.artists[artistIdx];
-      const item = artist[collection][itemIdx];
-      const mx = getItemMoxfield(item) || {};
-      const parsedCards = parseMoxfieldDecklist(mx.deckList || '');
+      const own = !collection;   // the artist's whole list instead of one piece's catalog
+      const item = own ? { title: 'Artist Proof list' } : artist[collection][itemIdx];
+      const mx = own ? { mode: 'catalog', deckUrl: '' } : (getItemMoxfield(item) || {});
+      const parsedCards = own
+        ? getInquiryCards(artist).map((c, i) => ({ ...c, lineIndex: i }))
+        : mx.mode === 'gallery' ? parseMoxfieldDecklist(mx.deckList || '') : applyAvailability(artist, parseMoxfieldDecklist(mx.deckList || ''));
 
       activeMoxfieldView = {
         artistIdx,
@@ -5718,6 +6700,7 @@
         itemIdx,
         artistName: artist.name,
         cardTitle: item.title,
+        own,
         config: mx,
         parsedCards,
         filtered: [],
@@ -5726,7 +6709,7 @@
       };
 
       const isGallery = mx.mode === 'gallery';
-      document.getElementById('mx-view-badge').textContent = isGallery ? 'MOXFIELD VISUAL GALLERY' : 'MOXFIELD AP CATALOG';
+      document.getElementById('mx-view-badge').textContent = isGallery ? 'MOXFIELD VISUAL GALLERY' : own ? 'CARD LIST' : 'MOXFIELD AP CATALOG';
       document.getElementById('mx-view-title').textContent = `${artist.name} — ${item.title}`;
       document.getElementById('mx-search-input').value = '';
       document.getElementById('mx-foil-only').checked = false;
@@ -5752,6 +6735,7 @@
       document.body.style.overflow = '';
       closeMoxfieldViewer();
       activeMoxfieldView = null;
+      iqReturning = false;
     }
 
     // -----------------------------------------------------------------------
@@ -5816,7 +6800,7 @@
         const d = getCardDisplay(card);
         const isSel = card.lineIndex === activeMoxfieldView.selectedLine;
         return `
-          <div class="mx-tile ${isSel ? 'is-selected' : ''}" role="button" tabindex="0" data-line="${card.lineIndex}"
+          <div class="mx-tile ${isSel ? 'is-selected' : ''}${card.soldOut ? ' is-out' : ''}" role="button" tabindex="0" data-line="${card.lineIndex}"
             onclick="selectMoxfieldTile(${card.lineIndex}, true)"
             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMoxfieldTile(${card.lineIndex}, true)}">
             <div class="relative aspect-[5/7] bg-[#E6ECF2]">
@@ -5832,7 +6816,8 @@
                   ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-amber-400/95 text-[#11161C] font-mono text-[10px] font-bold shadow-xs">FOIL</span>`
                   : ''
               }
-              ${isEditMode ? `
+              ${card.soldOut ? '<span class="mx-out">Sold out</span>' : ''}
+              ${isEditMode && !activeMoxfieldView.own ? `
                 <button type="button" onclick="event.stopPropagation();openEditionPicker(${card.lineIndex})"
                   class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-[#11161C]/90 hover:bg-[#2E5A78] text-white font-mono text-[11px] font-medium shadow-md transition">
                   ↻ Edition
@@ -5907,9 +6892,9 @@
           ${c.typeLine ? `<p class="mx-v-type">${escapeHtml(c.typeLine)}</p>` : ''}
           <div class="mx-v-chips">${chips}</div>
           <div class="mx-v-actions">
-            ${isGallery ? '' : `<button type="button" class="mx-v-select" onclick="selectViewerCard()">Select this AP</button>`}
+            ${isGallery ? '' : card.soldOut ? '<button type="button" class="mx-v-select" disabled>Sold out</button>' : `<button type="button" class="mx-v-select" onclick="selectViewerCard()">Select this AP</button>`}
             ${c.backUrl ? `<button type="button" class="mx-v-secondary" onclick="flipMoxfieldCard()">${showBack ? 'Show front' : 'Flip card'}</button>` : ''}
-            ${isEditMode ? `<button type="button" class="mx-v-secondary" onclick="openEditionPicker(${card.lineIndex})">↻ Edition</button>` : ''}
+            ${isEditMode && !v.own ? `<button type="button" class="mx-v-secondary" onclick="openEditionPicker(${card.lineIndex})">↻ Edition</button>` : ''}
           </div>
           <p class="mx-v-credit">${credit}</p>
         </div>
@@ -5951,8 +6936,8 @@
 
     function selectViewerCard() {
       const card = getActiveViewerCard();
-      if (!card) return;
-      selectMoxfieldCard(card.name, getCardDisplay(card).selectionMeta);
+      if (!card || card.soldOut) return;
+      selectMoxfieldCard(card.name, getCardDisplay(card).selectionMeta, iqKey(card));
     }
 
     document.addEventListener('keydown', (e) => {
@@ -5963,10 +6948,19 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); stepMoxfieldViewer(-1); }
     });
 
-    function selectMoxfieldCard(cardName, finishInfo) {
+    function selectMoxfieldCard(cardName, finishInfo, key) {
       if (!activeMoxfieldView) return;
       const artistName = activeMoxfieldView.artistName;
+      const cardTitle = activeMoxfieldView.cardTitle;
+      const back = iqReturning && iqArtist && iqArtist.name === artistName;
+      const artist = siteData.artists[activeMoxfieldView.artistIdx];
+      const known = artist && getInquiryCards(artist).find((c) => iqKey(c) === key);
       closeMoxfieldModal();
+      if (known) {
+        // The card arrives already ticked, and the visitor can add more from the same list
+        openInquiryModal({ artistName, pieceTitle: back ? iqPiece : cardTitle, cards: [...(back ? iqChosen : []), ...(known.soldOut ? [] : [key])] });
+        return;
+      }
       openInquiryModal({
         artistName,
         pieceTitle: `AP Selection: ${cardName} (${finishInfo})`
@@ -6031,24 +7025,7 @@
       return lines;
     }
 
-    async function syncFromMoxfieldUrl() {
-      const urlInput = document.getElementById('mx-ed-url').value.trim();
-      const statusEl = document.getElementById('mx-ed-sync-status');
-      const syncBtn = document.getElementById('btn-sync-moxfield');
-      const deckId = extractMoxfieldDeckId(urlInput);
-
-      if (!deckId) {
-        statusEl.className = 'p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium';
-        statusEl.textContent = 'Invalid Moxfield URL. Use a link like https://moxfield.com/decks/S0mnQeoWsUqbNYQtzctlXg';
-        statusEl.classList.remove('hidden');
-        return;
-      }
-
-      syncBtn.disabled = true;
-      statusEl.className = 'p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium';
-      statusEl.textContent = 'Fetching full deck & exact printings from Moxfield...';
-      statusEl.classList.remove('hidden');
-
+    async function fetchMoxfieldDeck(deckId) {
       const targetApi = `https://api2.moxfield.com/v3/decks/all/${encodeURIComponent(deckId)}`;
       const endpoints = [
         targetApi,
@@ -6070,6 +7047,28 @@
           // Try next CORS fallback endpoint
         }
       }
+      return deckJson;
+    }
+
+    async function syncFromMoxfieldUrl() {
+      const urlInput = document.getElementById('mx-ed-url').value.trim();
+      const statusEl = document.getElementById('mx-ed-sync-status');
+      const syncBtn = document.getElementById('btn-sync-moxfield');
+      const deckId = extractMoxfieldDeckId(urlInput);
+
+      if (!deckId) {
+        statusEl.className = 'p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium';
+        statusEl.textContent = 'Invalid Moxfield URL. Use a link like https://moxfield.com/decks/S0mnQeoWsUqbNYQtzctlXg';
+        statusEl.classList.remove('hidden');
+        return;
+      }
+
+      syncBtn.disabled = true;
+      statusEl.className = 'p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium';
+      statusEl.textContent = 'Fetching full deck & exact printings from Moxfield...';
+      statusEl.classList.remove('hidden');
+
+      const deckJson = await fetchMoxfieldDeck(deckId);
 
       syncBtn.disabled = false;
 
@@ -6284,14 +7283,241 @@
         .catch(() => {});
     }
 
-    function openInquiryModal({ artistName = '', pieceTitle = '' } = {}) {
+    // -----------------------------------------------------------------------
+    // Inquiry form: the visitor picks the cards from the artist's own list.
+    // The list = every selectable pop-up catalog of the artist + artist.inquiryCards (one card per line).
+    // artist.cardsSoldOut holds the unavailable ones; artist.hideSoldOut removes them from the visitor's view.
+    // All of it is managed with "Card list" in the artist header (edit mode).
+    // -----------------------------------------------------------------------
+    const IQ_SOLD = /\s*[([]\s*sold[\s-]*out\s*[)\]]\s*/i;
+    let iqCards = [];                // cards offered for the current artist
+    let iqChosen = new Set();        // chosen card keys
+    let iqArtist = null;
+    let iqPiece = '';
+    let iqReturning = false;         // the catalog was opened from the form
+
+    function iqKey(c) { return getCardCacheKey(c) + (c.etched ? '|e' : c.foil ? '|f' : ''); }
+    function forEachCatalog(artist, fn) {
+      ['stock', 'commissions', 'portfolio'].forEach((col) => (artist[col] || []).forEach((it) => {
+        const m = getItemMoxfield(it);
+        if (m && m.enabled && m.mode === 'catalog' && m.deckList) fn(it, m);
+      }));
+    }
+    // Full list, unavailable cards included (own: added by hand to the artist, not from a catalog)
+    function getArtistCards(artist) {
+      const sold = new Set(artist.cardsSoldOut || []);
+      const map = new Map();
+      forEachCatalog(artist, (it, m) => parseMoxfieldDecklist(m.deckList).forEach((c) => map.set(iqKey(c), c)));
+      parseMoxfieldDecklist(artist.inquiryCards).forEach((c) => { if (!map.has(iqKey(c))) map.set(iqKey(c), { ...c, own: true }); });
+      return [...map.values()].map((c) => ({ ...c, soldOut: sold.has(iqKey(c)) })).sort((a, b) => a.name.localeCompare(b.name));
+    }
+    function getInquiryCards(artist) {
+      const all = getArtistCards(artist).sort((a, b) => a.soldOut - b.soldOut);   // available cards first
+      return artist.hideSoldOut ? all.filter((c) => !c.soldOut) : all;
+    }
+    // Marks (or removes) unavailable cards inside a pop-up catalog
+    function applyAvailability(artist, cards) {
+      const sold = new Set(artist.cardsSoldOut || []);
+      const out = cards.map((c) => ({ ...c, soldOut: sold.has(iqKey(c)) })).sort((a, b) => a.soldOut - b.soldOut);
+      return artist.hideSoldOut && !isEditMode ? out.filter((c) => !c.soldOut) : out;
+    }
+    // Pop-up with the artist's whole list (also for artists without a Moxfield pop-up on any piece)
+    function openArtistCatalog(idx) { openMoxfieldModal(idx, null, null); }
+    function renderArtistCatalogButton(artist, idx) {
+      let inPiece = false;
+      forEachCatalog(artist, () => { inPiece = true; });
+      const n = inPiece ? 0 : getInquiryCards(artist).length;
+      return n ? `<button type="button" onclick="openArtistCatalog(${idx})" class="btn-outline">Browse card list (${n})</button>` : '';
+    }
+    function iqMeta(c) {
+      return [c.etched ? 'Etched foil' : c.foil ? 'Foil' : '', c.set ? c.set.toUpperCase() + (c.collectorNumber ? ' #' + c.collectorNumber : '') : ''].filter(Boolean).join(' · ');
+    }
+    function iqText(c) { const m = iqMeta(c); return c.name + (m ? ` (${m})` : ''); }
+
+    function renderInquiryList() {
+      const list = document.getElementById('iq-list');
+      const q = document.getElementById('iq-search').value.trim().toLowerCase();
+      const rows = iqCards.map((c, i) => ({ c, i })).filter(({ c }) => !q || iqText(c).toLowerCase().includes(q));
+      list.innerHTML = rows.length ? rows.map(({ c, i }) => {
+        const hit = scryfallCache[getCardCacheKey(c)];
+        const src = hit ? hit.imageUrl.replace('/normal/', '/small/') : '';
+        const meta = iqMeta(c);
+        return `<label class="iq-row${c.soldOut ? ' is-out' : ''}">
+          <input type="checkbox" data-iq="${i}" ${iqChosen.has(iqKey(c)) ? 'checked' : ''} ${c.soldOut ? 'disabled' : ''} />
+          <span class="iq-thumb">${src ? `<img src="${escapeHtml(src)}" alt="" loading="lazy" onerror="this.remove()" />` : ''}</span>
+          <span class="iq-name">${escapeHtml(c.name)}${meta ? `<small>${escapeHtml(meta)}</small>` : ''}</span>
+          ${c.soldOut ? '<span class="iq-out">Sold out</span>' : ''}
+        </label>`;
+      }).join('') : '<p class="iq-none">No card with that name. You can write it in the notes below.</p>';
+    }
+    function renderInquiryChosen() {
+      const chosen = iqCards.filter((c) => iqChosen.has(iqKey(c)));
+      document.getElementById('iq-chosen').innerHTML = chosen.map((c) =>
+        `<button type="button" class="iq-chip" data-iq-remove="${iqCards.indexOf(c)}" aria-label="Remove ${escapeHtml(iqText(c))}">${escapeHtml(c.name)}<span aria-hidden="true">✕</span></button>`).join('');
+      const value = document.getElementById('iq-value');
+      value.value = chosen.map(iqText).join('; ');
+      value.disabled = !chosen.length;
+      document.getElementById('iq-label').textContent = chosen.length ? `Your cards (${chosen.length})` : `Choose your cards (${iqCards.length} listed)`;
+      // With a card chosen, writing notes becomes optional
+      document.getElementById('inq-message').required = !chosen.length;
+      document.getElementById('inq-message-req').textContent = chosen.length ? '(optional)' : '*';
+      document.getElementById('inq-subject').value = `Southern Eclipse Inquiry — ${document.getElementById('inq-artist').value}: ${chosen.length ? chosen.map((c) => c.name).slice(0, 3).join(', ') + (chosen.length > 3 ? ` +${chosen.length - 3}` : '') : iqPiece}`;
+    }
+    function setInquiryPanel(open) {
+      document.getElementById('iq-panel').hidden = !open;
+      const b = document.getElementById('iq-open');
+      b.hidden = open;
+      b.textContent = `+ Choose from ${iqCards.length} card${iqCards.length === 1 ? '' : 's'}`;
+    }
+    document.getElementById('iq-search').addEventListener('input', renderInquiryList);
+    document.getElementById('iq-search').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+    document.getElementById('iq-open').addEventListener('click', () => { setInquiryPanel(true); document.getElementById('iq-search').focus(); });
+    document.getElementById('iq-list').addEventListener('change', (e) => {
+      const c = iqCards[e.target.dataset.iq];
+      if (!c) return;
+      if (e.target.checked) iqChosen.add(iqKey(c)); else iqChosen.delete(iqKey(c));
+      renderInquiryChosen();
+    });
+    document.getElementById('iq-chosen').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-iq-remove]');
+      if (!b) return;
+      iqChosen.delete(iqKey(iqCards[b.dataset.iqRemove]));
+      renderInquiryChosen(); renderInquiryList();
+    });
+    document.getElementById('iq-browse').addEventListener('click', () => {
+      if (!iqArtist) return;
+      closeInquiryModal();
+      openArtistCatalog(siteData.artists.indexOf(iqArtist));
+      iqReturning = true;
+    });
+
+    // cards: keys already chosen (used when coming from the catalog)
+    function openInquiryModal({ artistName = '', pieceTitle = '', cards = [] } = {}) {
       const modal = document.getElementById('inquiry-modal');
+      const piece = document.getElementById('inq-piece');
+      iqPiece = pieceTitle;
+      iqReturning = false;
       document.getElementById('inq-artist').value = artistName;
-      document.getElementById('inq-piece').value = pieceTitle;
-      document.getElementById('inq-subject').value = `Southern Eclipse Inquiry — ${artistName}: ${pieceTitle}`;
+      piece.value = pieceTitle;
       document.getElementById('inq-feedback').classList.add('hidden');
+
+      iqArtist = siteData.artists.find((a) => a.name.trim() === String(artistName).trim()) || null;
+      iqCards = iqArtist ? getInquiryCards(iqArtist) : [];
+      iqChosen = new Set(cards);
+      document.getElementById('inq-cards').hidden = !iqCards.length;
+      document.getElementById('iq-search').value = '';
+      // One specific piece already chosen (e.g. "Koma ($180 USD)"): keep the list folded so it doesn't get in the way
+      setInquiryPanel(cards.length > 0 || !/\(\$?\s*\d[^()]*\)\s*$|^(Gallery|Original art):/i.test(pieceTitle));
+      renderInquiryChosen();
+      renderInquiryList();
+      document.getElementById('iq-list').scrollTop = 0;
+      if (iqCards.length) {
+        const who = iqArtist;
+        hydrateScryfallImages(iqCards).then(() => {
+          if (iqArtist !== who || modal.classList.contains('hidden')) return;
+          const l = document.getElementById('iq-list'), y = l.scrollTop;
+          renderInquiryList();
+          l.scrollTop = y;
+        }).catch(() => {});
+      }
+
       modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
+      piece.style.height = 'auto';
+      piece.style.height = piece.scrollHeight + 2 + 'px';   // long titles wrap instead of being cut
+    }
+
+    // ---- Editor: card list of one artist (works on a draft until "Save list") ----
+    let cardListIdx = -1;
+    let cardDraft = [];      // cards with { own, soldOut }
+    let cardRemoved = new Set();
+    function openCardList(idx) {
+      const a = siteData.artists[idx];
+      cardListIdx = idx;
+      cardDraft = getArtistCards(a);
+      cardRemoved = new Set();
+      document.getElementById('cardlist-title').textContent = 'Card list · ' + a.name;
+      ['cl-search', 'cl-url', 'cl-text'].forEach((id) => { document.getElementById(id).value = ''; });
+      document.getElementById('cl-hide').checked = !!a.hideSoldOut;
+      cardListStatus('Set and number are optional: they pick the exact picture. *F* means foil.');
+      renderCardList();
+      document.getElementById('cl-list').scrollTop = 0;
+      document.getElementById('cardlist-modal').classList.remove('hidden');
+    }
+    function closeCardList() { document.getElementById('cardlist-modal').classList.add('hidden'); cardListIdx = -1; }
+    function cardListStatus(text) { document.getElementById('cl-status').textContent = text; }
+    function renderCardList() {
+      const q = document.getElementById('cl-search').value.trim().toLowerCase();
+      const ok = cardDraft.filter((c) => !c.soldOut).length;
+      document.getElementById('cl-count').textContent = cardDraft.length ? `${ok} of ${cardDraft.length} available` : 'No cards yet';
+      const list = document.getElementById('cl-list'), y = list.scrollTop;
+      list.innerHTML = cardDraft.map((c, i) => (q && !iqText(c).toLowerCase().includes(q)) ? '' : `
+        <div class="iq-row${c.soldOut ? ' is-off' : ''}">
+          <label class="cl-label"><input type="checkbox" ${c.soldOut ? '' : 'checked'} onchange="cardDraft[${i}].soldOut = !this.checked; renderCardList()" />
+          <span class="iq-name">${escapeHtml(c.name)}${iqMeta(c) ? `<small>${escapeHtml(iqMeta(c))}</small>` : ''}</span></label>
+          ${c.soldOut ? '<span class="iq-out">Not available</span>' : ''}
+          <button type="button" class="cl-del" aria-label="Remove ${escapeHtml(c.name)} from the list" title="Remove from the list" onclick="removeFromCardList(${i})">✕</button>
+        </div>`).join('') || `<p class="iq-none">${cardDraft.length ? 'No card with that name.' : 'Add cards below. While the list is empty, the inquiry form shows no card picker for this artist.'}</p>`;
+      list.scrollTop = y;
+    }
+    function setAllCardList(on) { cardDraft.forEach((c) => { c.soldOut = !on; }); renderCardList(); }
+    function removeFromCardList(i) {
+      const [c] = cardDraft.splice(i, 1);
+      if (!c.own) cardRemoved.add(iqKey(c));
+      renderCardList();
+    }
+    function addToCardList() {
+      const box = document.getElementById('cl-text');
+      let added = 0, dup = 0;
+      box.value.split(/\r?\n/).forEach((line) => {
+        const out = IQ_SOLD.test(line);
+        const [c] = parseMoxfieldDecklist(line.replace(IQ_SOLD, ' '));
+        if (!c) return;
+        const k = iqKey(c);
+        if (cardDraft.some((x) => iqKey(x) === k)) { dup++; return; }
+        const fromCatalog = cardRemoved.delete(k);
+        cardDraft.push({ ...c, own: !fromCatalog, soldOut: out });
+        added++;
+      });
+      if (added || dup) box.value = '';
+      cardDraft.sort((a, b) => a.name.localeCompare(b.name));
+      cardListStatus(added || dup ? `${added} added${dup ? `, ${dup} already in the list` : ''}. Press "Save list" to keep the changes.` : 'Paste or import some cards first.');
+      renderCardList();
+    }
+    async function importCardList() {
+      const id = extractMoxfieldDeckId(document.getElementById('cl-url').value);
+      if (!id) { cardListStatus('That is not a Moxfield deck link. It should look like https://moxfield.com/decks/...'); return; }
+      const btn = document.getElementById('cl-import');
+      const forIdx = cardListIdx;
+      btn.disabled = true;
+      cardListStatus('Reading the deck from Moxfield...');
+      const deck = await fetchMoxfieldDeck(id);
+      btn.disabled = false;
+      if (cardListIdx !== forIdx) return;
+      const lines = deck ? extractAllLinesFromMoxfieldPayload(deck) : [];
+      if (!lines.length) { cardListStatus('Moxfield did not allow the import. In Moxfield use More, Export, Copy for Moxfield, and paste the list here.'); return; }
+      document.getElementById('cl-text').value = lines.join('\n');
+      addToCardList();
+    }
+    function saveCardList() {
+      if (document.getElementById('cl-text').value.trim()) addToCardList();   // pasted but not added yet
+      const a = siteData.artists[cardListIdx];
+      const line = (c) => `${c.name}${c.set ? ` (${c.set.toUpperCase()})${c.collectorNumber ? ' ' + c.collectorNumber : ''}` : ''}${c.etched ? ' *E*' : c.foil ? ' *F*' : ''}`;
+      const own = cardDraft.filter((c) => c.own).map((c) => '1 ' + line(c)).join('\n');
+      const sold = cardDraft.filter((c) => c.soldOut).map(iqKey);
+      if (cardRemoved.size) {
+        forEachCatalog(a, (it, m) => {
+          const text = m.deckList.split(/\r?\n/).filter((l) => { const [c] = parseMoxfieldDecklist(l); return !c || !cardRemoved.has(iqKey(c)); }).join('\n');
+          (it.moxfield || it.moxfieldPopup).deckList = text;
+        });
+      }
+      if (own) a.inquiryCards = own; else delete a.inquiryCards;
+      if (sold.length) a.cardsSoldOut = sold; else delete a.cardsSoldOut;
+      if (document.getElementById('cl-hide').checked) a.hideSoldOut = true; else delete a.hideSoldOut;
+      markDirty();
+      closeCardList();
+      renderArtists();
+      showToast('Card list updated (click Publish Changes to save)');
     }
 
     function closeInquiryModal() {
@@ -6328,6 +7554,10 @@
           feedback.textContent = 'Inquiry sent! Southern Eclipse will reply within 24–48 hours with availability and shipping details.';
           feedback.classList.remove('hidden');
           form.reset();
+          document.getElementById('inq-artist').value = iqArtist ? iqArtist.name : 'Southern Eclipse Agency';
+          document.getElementById('inq-piece').value = iqPiece;
+          iqChosen.clear();
+          renderInquiryChosen(); renderInquiryList();
         } else {
           throw new Error(data.message || 'Submission failed');
         }
