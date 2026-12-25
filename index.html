@@ -783,6 +783,8 @@
     .gl-open:focus-visible { outline: 2px solid var(--accent-glacial); outline-offset: 6px; border-radius: 2px; }
     .gl-cap { display: block; margin-top: .7rem; }
     .gl-cap b { display: block; font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: .76rem; line-height: 1.35; letter-spacing: -0.02em; color: var(--ink-primary); overflow-wrap: anywhere; }
+    .gl-note { margin: .45rem 0 0; font-size: .8rem; line-height: 1.5; color: var(--ink-secondary); overflow-wrap: anywhere; }
+    @media (min-width: 640px) { .gl-note { font-size: .85rem; } }
     .gl-cap i { display: block; font-style: normal; font-family: var(--font-accent); font-size: .8rem; color: var(--ink-secondary); margin-top: .15rem; }
     @media (min-width: 640px) { .gl-cap b { font-size: .85rem; } }
     .gl-empty { margin-top: 1.5rem; padding: 3rem 1.25rem; text-align: center; border: 1px dashed #A9B6C6; background: var(--surface-frost); color: var(--ink-secondary); }
@@ -873,7 +875,7 @@
       .gl-car .gl-tile { scroll-snap-align: start; }
       .gl-car .gl-tile.is-wide { flex-basis: calc(var(--w) * 2 + var(--g)); }
       .gl-car-pos { display: none; }
-      .gl-car-btn { position: absolute; top: 40%; margin-top: -1.5rem; }
+      .gl-car-btn { position: absolute; top: var(--arrow, 40%); margin-top: -1.5rem; }
       .gl-car-btn.prev { left: 0; } .gl-car-btn.next { right: 0; }
       .gl-car-nav { margin: 0; }
     }
@@ -994,6 +996,58 @@
     @media (min-width: 640px) and (max-width: 1023px) { .artist-actions { max-width: 12rem; } #about-section .ig-btn, #about-section .about-mail { max-width: 100%; overflow-wrap: anywhere; white-space: normal; } }
     /* Five menu entries on a small tablet */
     @media (min-width: 768px) and (max-width: 899px) { #hdr-nav { gap: .7rem !important; } #hdr-nav .hdr-link { font-size: .78rem; white-space: nowrap; } }
+
+    /* ===== Banner on computers (phones always show it) ===== */
+    .cover-desk { display: none; }
+    body.edit-mode-active .cover-desk { position: absolute; left: 1rem; top: 1rem; z-index: 5; display: flex; align-items: center; gap: .5rem; padding: .45rem .7rem; background: #fff; border: 1px solid var(--ink-primary); font-size: .8rem; color: var(--ink-primary); }
+    .cover-desk select { padding: .25rem .4rem; border: 1px solid var(--border-hairline); background: var(--surface-frost); font-size: .8rem; }
+    @media (min-width: 768px) {
+      body:not(.edit-mode-active) .cover.is-desk-off { display: none; }
+      body.edit-mode-active .cover.is-desk-off .cover-stage { opacity: .45; }
+      .cover.is-desk-off .cover-stage, .cover.is-desk-low .cover-stage { aspect-ratio: auto; height: 280px; }
+    }
+
+    /* ===== Artist carousel: same component as the card gallery, one equal-sized card per artist ===== */
+    .ab { background: var(--surface-frost); border-bottom: 1px solid var(--border-hairline); }
+    .ab[hidden] { display: none; }
+    .ab.is-off .gl-car { opacity: .45; }
+    .ab-in { max-width: 80rem; margin: 0 auto; padding: 2rem 1rem 2.25rem; }
+    @media (min-width: 640px) { .ab-in { padding: 2.75rem 1.5rem 3rem; } }
+    .ab-title { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: clamp(1.5rem, 3.4vw, 2.5rem); line-height: 1.08; letter-spacing: -0.045em; color: var(--ink-primary); }
+    /* Two rows, every card the same size: phones show 4 artists at once, larger screens show 8 */
+    .ab .gl-car-track { --n: 2.2; --g: .85rem; display: grid; grid-template-columns: repeat(var(--cols), calc((100% - var(--g) * (var(--n) - 1)) / var(--n))); gap: 1.5rem var(--g); }
+    .ab .gl-car.is-short .gl-car-track { justify-content: start; }
+    .ab .gl-car .gl-tile { width: auto; min-width: 0; scroll-snap-align: start; }
+    @media (min-width: 640px) { .ab .gl-car-track { --n: 4; --g: 1.25rem; gap: 2rem var(--g); } }
+    @media (min-width: 1100px) {
+      .ab-in { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: 2.5rem; }
+      .ab-in > .ab-tools { grid-column: 1 / -1; }
+      .ab-in > .gl-car { margin-top: 0; }
+      .ab-in > .ab-title { align-self: start; }
+    }
+    .ab-tile.is-soon .ab-pic { display: flex; flex-direction: column; justify-content: flex-end; padding: .9rem; background: #0C2340; color: #fff; }
+    .ab-soon { display: block; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: clamp(.9rem, 1.6vw, 1.25rem); line-height: 1.2; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+    .ab .gl-car-btn { background: var(--ink-primary); color: #fff; }
+    .ab .gl-car-btn:hover { background: var(--accent-glacial); }
+    .ab .gl-car-btn:disabled { background: var(--ink-primary); opacity: .25; }
+    .ab .gl-car-pos { color: var(--ink-secondary); }
+    .ab-tile { display: flex; flex-direction: column; text-decoration: none; color: var(--ink-primary); }
+    .ab-pic { position: relative; display: block; aspect-ratio: 5 / 7; overflow: hidden; border-radius: 3px; background: var(--ink-primary); }
+    .ab-art { position: absolute; inset: 0; display: block; }
+    .ab-art img { width: 100%; height: 100%; }
+    .ab-photo { position: absolute; z-index: 1; left: .6rem; bottom: .6rem; width: 42%; max-width: 8rem; aspect-ratio: 1; border: 3px solid #fff; background: #2A323C; color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Unbounded', sans-serif; font-weight: 600; overflow: hidden; }
+    .ab-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .ab-text { flex: 1; display: flex; flex-direction: column; align-items: flex-start; margin-top: .7rem; }
+    .ab-text b { display: block; font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: .82rem; line-height: 1.25; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+    .ab-text small { display: block; margin: .15rem 0 .6rem; font-family: var(--font-accent); font-size: .8rem; color: var(--ink-secondary); }
+    @media (min-width: 640px) { .ab-text b { font-size: 1rem; } }
+    .ab-see { display: inline-flex; align-items: center; min-height: 2.5rem; margin-top: auto; padding: 0 .75rem; background: var(--accent-botanical); color: #fff; font-size: .8rem; font-weight: 600; white-space: nowrap; border-radius: 2px; transition: background-color .15s ease; }
+    a.ab-tile:hover .ab-see { background: var(--accent-botanical-hover); }
+    .ab-tile:focus-visible { outline: 2px solid var(--accent-glacial); outline-offset: 4px; }
+    .ab-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding: .75rem 1rem; margin-bottom: 1.25rem; background: #fff; border: 1px dashed var(--accent-glacial); font-size: .82rem; }
+    .ab-tools label { display: inline-flex; align-items: center; gap: .4rem; }
+    .ab-edit { position: absolute; z-index: 2; top: .75rem; left: .75rem; display: flex; gap: .4rem; }
+    .ab-edit button { min-height: 2.25rem; padding: 0 .75rem; background: #fff; color: var(--ink-primary); font-size: .8rem; font-weight: 600; border-radius: 2px; cursor: pointer; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#2E5A78] selection:text-white">
@@ -1154,7 +1208,8 @@
       "text": "New names from South America join the roster very soon. Leave your email and be the first to know.",
       "slots": 3,
       "button": "Notify me when they drop"
-    }
+    },
+    "bannerDesktop": "off"
   },
   "artists": [
     {
@@ -1352,7 +1407,19 @@
           "subtitle": "Signatures and Alters"
         }
       },
-      "instagram": "https://www.instagram.com/nestor_ossandon.art/"
+      "instagram": "https://www.instagram.com/nestor_ossandon.art/",
+      "bandArt": {
+        "url": "images/nestor-dihada-playmat-1794772163359.webp",
+        "posX": 50,
+        "posY": 40,
+        "zoom": 112
+      },
+      "workTypes": [
+        "Signed Artist Proof",
+        "Black-and-white sketch",
+        "Mixed technique",
+        "Full acrylic painting"
+      ]
     },
     {
       "id": "wero",
@@ -1611,7 +1678,19 @@
           "subtitle": "More alters and special packaging"
         }
       },
-      "instagram": "https://www.instagram.com/werupz/"
+      "instagram": "https://www.instagram.com/werupz/",
+      "bandArt": {
+        "url": "images/wero-whatsapp-image-2026-11-15-at-6-5-1794779827713.webp",
+        "posX": 48,
+        "posY": 45,
+        "zoom": 160
+      },
+      "workTypes": [
+        "Signed Artist Proof",
+        "Sketch",
+        "Alter (markers and inks)",
+        "Full ink painting"
+      ]
     },
     {
       "id": "peyeyo",
@@ -1739,7 +1818,17 @@
           "subtitle": "First time designed for national tournaments"
         }
       },
-      "instagram": "https://www.instagram.com/peyeyoilustrador/"
+      "instagram": "https://www.instagram.com/peyeyoilustrador/",
+      "bandArt": {
+        "url": "images/peyeyo-whatsapp-image-2026-06-08-at-3-2-1794781301295.webp",
+        "posX": 38,
+        "posY": 46,
+        "zoom": 205
+      },
+      "workTypes": [
+        "Markers",
+        "Acrylic painting"
+      ]
     },
     {
       "id": "badilla",
@@ -2066,7 +2155,20 @@
           "subtitle": "Things we've done and things we can do!"
         }
       },
-      "instagram": "https://www.instagram.com/badillafloyd/"
+      "instagram": "https://www.instagram.com/badillafloyd/",
+      "bandArt": {
+        "url": "images/gallery-otracarta-de-badi-1798152383603-q6c9-s.webp",
+        "posX": 68,
+        "posY": 20,
+        "zoom": 100
+      },
+      "workTypes": [
+        "Signed Artist Proof",
+        "Sketch",
+        "Detailed inks",
+        "Mixed technique",
+        "Full back painting (ink or acrylic)"
+      ]
     },
     {
       "id": "ledania",
@@ -2355,7 +2457,18 @@
           "subtitle": "We're not taking custom requests for now"
         }
       },
-      "instagram": "https://www.instagram.com/ledania/"
+      "instagram": "https://www.instagram.com/ledania/",
+      "bandArt": {
+        "url": "images/ledania-screenshot-426-1794794306303.webp",
+        "posX": 12,
+        "posY": 52,
+        "zoom": 175
+      },
+      "workTypes": [
+        "Signed Artist Proof",
+        "Artist Proof with sketch",
+        "Painted Artist Proof"
+      ]
     },
     {
       "id": "nathanna",
@@ -2537,7 +2650,16 @@
           "subtitle": "We take care of every package! · Worldwide tracked shipping"
         }
       },
-      "instagram": "https://www.instagram.com/theartofnathannaerica/"
+      "instagram": "https://www.instagram.com/theartofnathannaerica/",
+      "bandArt": {
+        "url": "images/nathanna-screenshot-434-1794802410115.webp",
+        "posX": 48,
+        "posY": 50,
+        "zoom": 110
+      },
+      "workTypes": [
+        "Paper art"
+      ]
     },
     {
       "id": "daniel",
@@ -2624,7 +2746,16 @@
           "subtitle": "To be announced!"
         }
       },
-      "instagram": "https://www.instagram.com/danielcotter.art/"
+      "instagram": "https://www.instagram.com/danielcotter.art/",
+      "bandArt": {
+        "url": "images/daniel-screenshot-431-1794795600287.webp",
+        "posX": 45,
+        "posY": 40,
+        "zoom": 108
+      },
+      "workTypes": [
+        "Card with sketch"
+      ]
     }
   ],
   "booster": {
@@ -2657,7 +2788,7 @@
     ],
     "price": 200,
     "currency": "USD",
-    "stock": 31,
+    "stock": 30,
     "maxPerOrder": 3,
     "opensOn": "2026-11-28",
     "sheetUrl": "https://script.google.com/macros/s/AKfycbzISWRmStAED8um9oFWyoMzcJLnCjmzRGaaw92inlaHIII1bU22gY5JVE0hdfhQLEh3yg/exec",
@@ -2851,7 +2982,7 @@
         "tw": 720,
         "title": "Sketched phyrexian",
         "artist": "Wero Gallo",
-        "note": "One of the sketchs you can get, a unique take from Wero Imaginary regarding phyrexians."
+        "note": "One of the sketches you can get, a unique take from Wero Imaginary regarding phyrexians."
       },
       {
         "id": "card-my262sn8vcb",
@@ -2862,7 +2993,7 @@
         "tw": 720,
         "title": "Norn's Decree",
         "artist": "Néstor Ossandón",
-        "note": "A signed Artis proof Norn's Decree"
+        "note": "A signed Artist proof Norn's Decree"
       },
       {
         "id": "card-my2635a96zf",
@@ -2898,6 +3029,11 @@
         "note": "A spoiler? In this economy? Yes, you can have a glimpse of one of the new artist that will join Southern eclipse. And yes, you can pull a foil signed Mind Twist by Marina herself\n\nThis card isn't an Artist proof, it's a regular version of the special guest in Reality Fracture."
       }
     ]
+  },
+  "artistBand": {
+    "enabled": true,
+    "title": "Meet the artists",
+    "button": "See their work"
   }
 }
   </script>
@@ -2985,6 +3121,9 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="square" d="M4 20h4l10-10-4-4L4 16v4z"/></svg>
       Edit Banner
     </button>
+    <label class="cover-desk">On computers:
+      <select id="cover-desk" onchange="setBannerDesktop(this.value)"><option value="off">Hidden</option><option value="low">Low strip</option><option value="full">Full size</option></select>
+    </label>
     <div class="cover-scrim"></div>
     <div id="cover-ctas"></div>
     <div id="cover-stock" aria-live="polite"></div>
@@ -3035,6 +3174,7 @@
   </section>
 
   <section id="gallery-teaser" class="gl-teaser" aria-label="Card gallery" hidden></section>
+  <section id="artist-band" class="ab" aria-label="Artists" hidden></section>
 
   <!-- =====================================================================
        STICKY FILTER & ARTIST JUMP BAR
@@ -3199,8 +3339,13 @@
             <input type="text" id="inq-artist" name="artist" readonly
               class="w-full px-3.5 py-2 rounded-xl bg-[#F1F4F7] border border-[#DCE2E8] text-xs sm:text-sm font-medium text-[#11161C]" />
           </div>
-          <div>
-            <label for="inq-piece" class="block font-mono text-xs text-[#4A5564] mb-1">Selected Piece / Tier</label>
+          <div id="inq-type-box" hidden>
+            <label for="inq-type" class="block font-mono text-xs text-[#4A5564] mb-1">Type of Work</label>
+            <select id="inq-type" name="type_of_work" disabled
+              class="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE2E8] text-sm font-medium text-[#11161C] focus:outline-none focus:border-[#2E5A78]"></select>
+          </div>
+          <div id="inq-piece-box">
+            <label for="inq-piece" class="block font-mono text-xs text-[#4A5564] mb-1">Selected Piece</label>
             <textarea id="inq-piece" name="piece_or_commission" readonly rows="1"
               class="iq-piece w-full px-3.5 py-2 rounded-xl bg-[#F1F4F7] border border-[#DCE2E8] text-xs sm:text-sm font-medium text-[#11161C]"></textarea>
           </div>
@@ -3429,7 +3574,7 @@
               <span>Zoom</span>
               <span id="val-zoom">100%</span>
             </div>
-            <input type="range" id="range-zoom" min="100" max="200" value="100" oninput="updateEditorFraming()" class="w-full accent-[#2E5A78]" />
+            <input type="range" id="range-zoom" min="100" max="300" value="100" oninput="updateEditorFraming()" class="w-full accent-[#2E5A78]" />
           </div>
         </div>
       </div>
@@ -3652,6 +3797,14 @@
     <div class="bg-[#FAFBFD] border border-[#DCE2E8] rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div>
         <h4 id="cardlist-title" class="font-display-lower font-semibold text-base text-[#11161C]"></h4>
+      </div>
+      <div>
+        <label for="cl-types" class="block text-xs font-semibold text-[#11161C]">Type of work this artist offers</label>
+        <p class="text-xs text-[#4A5564] leading-relaxed mt-1 mb-2">One per line. Visitors choose one of these in the inquiry form. Leave it empty to hide the question.</p>
+        <textarea id="cl-types" rows="4" class="cl-input" placeholder="Sketch&#10;Mixed technique&#10;Full acrylic painting"></textarea>
+      </div>
+      <div>
+        <span class="block text-xs font-semibold text-[#11161C]">Cards</span>
         <p class="text-xs text-[#4A5564] leading-relaxed mt-1">These are the cards visitors can pick in the inquiry form and in the pop-up. Untick the ones that are not available.</p>
       </div>
       <div>
@@ -3677,7 +3830,7 @@
       </div>
       <div class="flex items-center justify-end gap-2">
         <button type="button" onclick="closeCardList()" class="px-3.5 py-2 rounded-xl border border-[#DCE2E8] text-xs font-medium text-[#4A5564]">Cancel</button>
-        <button type="button" onclick="saveCardList()" class="px-4 py-2 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs font-semibold">Save list</button>
+        <button type="button" onclick="saveCardList()" class="px-4 py-2 rounded-xl bg-[#1B5E48] hover:bg-[#144737] text-white text-xs font-semibold">Save</button>
       </div>
     </div>
   </div>
@@ -4620,7 +4773,7 @@
                 ${renderOriginalsButton(artist)}
                 ${isEditMode ? `
                   <button type="button" onclick="openCardList(${artistIdx})" class="btn-outline">
-                    ✎ Card list (${getArtistCards(artist).length})
+                    ✎ Work types & cards (${getArtistCards(artist).length})
                   </button>
                   <button type="button" onclick="deleteArtist(${artistIdx})"
                     class="px-3 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-medium transition">
@@ -4654,6 +4807,8 @@
       renderAgencyLinks();
       renderBoosterLinks();
       renderGalleryTeaser();
+      renderArtistBand();
+      renderBannerMode();
       applyRoute(false);
     }
 
@@ -5083,6 +5238,90 @@
           <button type="button" class="soon-btn" ${isEditMode ? '' : `onclick="openNotifyModal('New artists')"`}><span ${ed('button')}>${escapeHtml(s.button)}</span></button>
         </div>`;
     }
+    // =======================================================================
+    // Artist carousel (home, under the card gallery). One card per artist: art + photo + name, linked to their section.
+    // Settings in siteData.artistBand; each artist keeps its art in artist.bandArt { url, posX, posY, zoom }.
+    // =======================================================================
+    const BAND_DEFAULTS = { enabled: true, title: 'Meet the artists', button: 'See their work' };
+    function getBand(forEdit) {
+      if (forEdit) siteData.artistBand = { ...BAND_DEFAULTS, ...(siteData.artistBand || {}) };
+      return { ...BAND_DEFAULTS, ...(siteData.artistBand || {}) };
+    }
+    function updateBand(field, value) { getBand(true); siteData.artistBand[field] = value; markDirty(); }
+    function getBandArt(artist) {
+      if (artist.bandArt && artist.bandArt.url) return artist.bandArt;
+      const pick = ['portfolio', 'stock', 'commissions'].map((c) => (artist[c] || [])[0]).find(Boolean);   // until an art is chosen
+      const s = pick ? getItemSlides(pick)[0] : null;
+      return s && s.url ? { url: s.url, fit: 'cover', posX: 50, posY: 50, zoom: 100 } : null;
+    }
+    // Shows the artist even when a country or stock filter was hiding them
+    function openArtistSection(id) {
+      selectedCountry = 'All'; inStockOnly = false;
+      document.getElementById('toggle-instock').checked = false;
+      renderFilters(); renderArtists();
+      goToSection('artist-' + id);
+    }
+    function renderArtistBand() {
+      const el = document.getElementById('artist-band');
+      if (!el) return;
+      const b = getBand(false);
+      const on = b.enabled !== false && siteData.artists.length > 0;
+      el.hidden = !on && !isEditMode;
+      el.classList.toggle('is-off', !on);
+      if (el.hidden) { el.innerHTML = ''; return; }
+      const old = document.getElementById('ab-car-track');
+      const keep = old ? old.scrollLeft : 0;
+      const tag = isEditMode ? 'div' : 'a';
+      const tiles = siteData.artists.map((a, i) => {
+        const art = getBandArt(a);
+        const src = art ? resolveImageSrc(art.url) : '';
+        const photo = a.avatar && !/placehold\.co/i.test(a.avatar) ? resolveImageSrc(a.avatar) : '';
+        return `<${tag} class="gl-tile ab-tile" ${isEditMode ? '' : `href="#artist-${escapeHtml(a.id)}" data-band-artist="${escapeHtml(a.id)}"`}>
+            <span class="ab-pic">
+              <span class="ab-art">${src ? `<img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async" style="${getFrameStyle({ ...art, fit: 'cover' })}" onerror="this.style.visibility='hidden'" />` : ''}</span>
+              ${isEditMode ? `<span class="ab-edit"><button type="button" onclick="openImageEditorModal('band', ${i})">✎ Art</button><button type="button" onclick="openImageEditorModal('avatar', ${i})">✎ Photo</button></span>` : ''}
+              <span class="ab-photo">${escapeHtml(getInitials(a.name))}${photo ? `<img src="${escapeHtml(photo)}" alt="" loading="lazy" onerror="this.remove()" />` : ''}</span>
+            </span>
+            <span class="ab-text"><b>${escapeHtml(a.name)}</b><small>${escapeHtml(a.countryName || '')}</small><span class="ab-see">${escapeHtml(b.button)}</span></span>
+          </${tag}>`;
+      });
+      // With an odd number of artists, a "coming soon" card of the same size completes the lower row
+      const soon = getSoon(false);
+      if (tiles.length % 2 && soon.enabled !== false) {
+        tiles.push(`<${tag} class="gl-tile ab-tile is-soon" ${isEditMode ? '' : 'href="#soon-section" data-nav="soon-section"'}><span class="ab-pic"><span class="ab-soon">${escapeHtml(soon.title)}</span></span></${tag}>`);
+      }
+      const arrow = (cls, label, d) => `<button type="button" class="gl-car-btn ${cls}" aria-label="${label}" onclick="scrollGalleryCarousel(${cls === 'prev' ? -1 : 1}, 'ab-car')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="${d}"/></svg></button>`;
+      el.innerHTML = `<div class="ab-in">
+          ${isEditMode ? `<div class="ab-tools"><label><input type="checkbox" ${b.enabled !== false ? 'checked' : ''} onchange="updateBand('enabled', this.checked); renderArtistBand()" /> Show this section</label><span>Best art: vertical like a card (5:7), at least 800 px wide, no text. Best photo: square, at least 400 px.</span></div>` : ''}
+          <h2 class="ab-title" ${isEditMode ? `data-placeholder="Title" ${editAttrs("updateBand('title', readEditableText(this))")}` : ''}>${escapeHtml(b.title)}</h2>
+          <div class="gl-car" id="ab-car">
+            <div class="gl-car-track" id="ab-car-track" style="--cols:${Math.ceil(tiles.length / 2)}">${tiles.join('')}</div>
+            <div class="gl-car-nav">${arrow('prev', 'Previous artists', 'M15 5l-7 7 7 7')}<span class="gl-car-pos" id="ab-car-pos"></span>${arrow('next', 'Next artists', 'M9 5l7 7-7 7')}</div>
+          </div>
+        </div>`;
+      const track = document.getElementById('ab-car-track');
+      if (!track) return;
+      track.scrollTo({ left: keep, behavior: 'instant' });
+      const upd = () => updateGalleryCarousel('ab-car');
+      track.addEventListener('scroll', upd, { passive: true });
+      new ResizeObserver(upd).observe(track);
+      upd();
+    }
+    document.getElementById('artist-band').addEventListener('click', (e) => {
+      const tile = e.target.closest('[data-band-artist]');
+      if (tile) { e.preventDefault(); openArtistSection(tile.dataset.bandArtist); }
+    });
+
+    // Rotating banner on computers: 'off' (default), 'low' or 'full'
+    function bannerDesktopMode() { const m = siteData.agency.bannerDesktop; return ['off', 'low', 'full'].includes(m) ? m : 'off'; }
+    function renderBannerMode() {
+      const m = bannerDesktopMode(), c = document.getElementById('cover-banner');
+      c.classList.toggle('is-desk-off', m === 'off');
+      c.classList.toggle('is-desk-low', m === 'low');
+      document.getElementById('cover-desk').value = m;
+    }
+    function setBannerDesktop(value) { siteData.agency.bannerDesktop = value; markDirty(); renderBannerMode(); }
+
     function updateAbout(field, value) {
       getAbout(true)[field] = value;
       markDirty();
@@ -5605,7 +5844,8 @@
     function glSrc(u) { return (pendingUploads[u] && pendingUploads[u].previewUrl) || glLocal[u] || u; }
     function glRatio(it) { return it.w > 0 && it.h > 0 ? it.w / it.h : GL_CARD_RATIO; }
     function glIsCard(it) { if (glKind === 'originals') return false; const r = glRatio(it); const q = r > 1 ? 1 / r : r; return q > 0.69 && q < 0.74; }
-    function glAlt(it) { return [it.title, it.artist].filter(Boolean).join(', by ') || GL_KINDS[glKind].alt; }
+    function glName(it) { return [it.title, it.sketch].filter(Boolean).join(' · '); }   // card + sketch name, either one alone also works
+    function glAlt(it) { return [glName(it), it.artist].filter(Boolean).join(', by ') || GL_KINDS[glKind].alt; }
     function updateGallery(field, value) { getGallery(true)[field] = value; markDirty(); }
 
     // Picture box with the image's own proportions, sized to fit whole inside a slot of ratio `slot`
@@ -5632,11 +5872,12 @@
       const price = it.price && (st === 'available' || st === 'reserved') ? `<strong>${escapeHtml(it.price)}</strong>` : '';
       return `${facts ? `<span class="gl-facts">${escapeHtml(facts)}</span>` : ''}<span class="gl-deal">${price}<span class="gl-status is-${st}">${GL_STATUS[st]}</span></span>`;
     }
-    function glTileHtml(it, eager) {
+    function glTileHtml(it, eager, home) {
       const wide = glRatio(it) > 1.1;
       return `<div class="gl-tile${wide ? ' is-wide' : ''}${it.back ? ' has-back' : ''}${glFlipped.has(it.id) ? ' is-flipped' : ''}" data-gl-card="${escapeHtml(it.id)}">
           <div class="gl-slot"><button type="button" class="gl-open gl-slot" data-gl-open="${escapeHtml(it.id)}" aria-label="View ${escapeHtml(glAlt(it))}">${glPicHtml(it, wide ? 1.49 : GL_CARD_RATIO, eager)}</button>${glFlipBtn(it)}</div>
-          ${it.title || it.artist || glKind === 'originals' ? `<p class="gl-cap">${it.title ? `<b>${escapeHtml(it.title)}</b>` : ''}${it.artist ? `<i>${escapeHtml(it.artist)}</i>` : ''}${glKind === 'originals' ? glPieceFacts(it) : ''}</p>` : ''}
+          ${glName(it) || it.artist || glKind === 'originals' ? `<p class="gl-cap">${glName(it) ? `<b>${escapeHtml(glName(it))}</b>` : ''}${it.artist ? `<i>${escapeHtml(it.artist)}</i>` : ''}${glKind === 'originals' ? glPieceFacts(it) : ''}</p>` : ''}
+          ${it.note && !home ? `<div class="gl-note">${formatRichText(it.note)}</div>` : ''}
         </div>`;
     }
     function glLoadBacks(root) {
@@ -5701,21 +5942,21 @@
               : `<a class="gl-t-btn" href="#gallery">${escapeHtml(g.teaserButton)}</a>`}
           </div>
           ${cards.length ? `<div class="gl-car" id="gl-car">
-            <div class="gl-car-track" id="gl-car-track">${cards.map((it) => glTileHtml(it, false)).join('')}</div>
+            <div class="gl-car-track" id="gl-car-track">${cards.map((it) => glTileHtml(it, false, true)).join('')}</div>
             <div class="gl-car-nav">${arrow('prev', 'Previous cards', 'M15 5l-7 7 7 7')}<span class="gl-car-pos" id="gl-car-pos"></span>${arrow('next', 'Next cards', 'M9 5l7 7-7 7')}</div>
           </div>` : ''}
         </div>`;
       const track = document.getElementById('gl-car-track');
       if (!track) return;
-      track.addEventListener('scroll', updateGalleryCarousel, { passive: true });
-      new ResizeObserver(updateGalleryCarousel).observe(track);
+      track.addEventListener('scroll', () => updateGalleryCarousel(), { passive: true });
+      new ResizeObserver(() => updateGalleryCarousel()).observe(track);
       track.scrollTo({ left: glCarX, behavior: 'instant' });
       updateGalleryCarousel();
     }
-    function scrollGalleryCarousel(dir) {
-      const track = document.getElementById('gl-car-track');
+    function scrollGalleryCarousel(dir, id = 'gl-car') {
+      const track = document.getElementById(id + '-track');
       const tiles = [...track.children];
-      const phone = window.innerWidth < 640;
+      const phone = window.innerWidth < 640 && id === 'gl-car';
       const left = track.getBoundingClientRect().left;
       // Phones move one card at a time; larger screens move by a full page of cards
       const mid = left + track.clientWidth / 2;
@@ -5728,19 +5969,26 @@
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       track.scrollTo({ left: to, behavior: calm ? 'instant' : 'smooth' });
     }
-    function updateGalleryCarousel() {
-      const track = document.getElementById('gl-car-track');
+    function updateGalleryCarousel(id = 'gl-car') {
+      const track = document.getElementById(id + '-track');
       if (!track || !track.clientWidth) return;
       const max = track.scrollWidth - track.clientWidth;
-      const car = document.getElementById('gl-car');
+      const car = document.getElementById(id);
+      const slot = track.querySelector('.gl-slot, .ab-pic');
+      if (slot) car.style.setProperty('--arrow', Math.round(slot.offsetHeight / 2 + 8) + 'px');   // arrows centred on the picture, whatever the note length
       if (car.classList.contains('is-short') !== (max <= 4)) car.classList.toggle('is-short', max <= 4);
-      if (currentView() === 'home') glCarX = track.scrollLeft;
+      if (id === 'gl-car' && currentView() === 'home') glCarX = track.scrollLeft;
       car.querySelector('.prev').disabled = track.scrollLeft <= 4;
       car.querySelector('.next').disabled = track.scrollLeft >= max - 4;
+      if (id === 'ab-car') {
+        const pages = Math.ceil(max / track.clientWidth - .02) + 1;
+        document.getElementById('ab-car-pos').textContent = `${track.scrollLeft >= max - 4 ? pages : Math.min(pages, Math.round(track.scrollLeft / track.clientWidth) + 1)} / ${pages}`;
+        return;
+      }
       const mid = track.getBoundingClientRect().left + track.clientWidth / 2;
       const n = track.scrollLeft >= max - 4 ? track.children.length : track.scrollLeft <= 4 ? 1
         : [...track.children].filter((t) => { const r = t.getBoundingClientRect(); return r.left < mid; }).length;
-      document.getElementById('gl-car-pos').textContent = `${n} / ${track.children.length}`;
+      document.getElementById(id + '-pos').textContent = `${n} / ${track.children.length}`;
     }
 
     // ---- Page ----
@@ -5859,8 +6107,8 @@
         img.removeAttribute('data-src');
       });
       document.getElementById('gl-v-count').textContent = `${i + 1} / ${glList.length}`;
-      document.getElementById('gl-v-title').textContent = it.title || it.artist || GL_KINDS[glKind].alt;
-      document.getElementById('gl-v-artist').textContent = it.title ? (it.artist || '') : '';
+      document.getElementById('gl-v-title').textContent = glName(it) || it.artist || GL_KINDS[glKind].alt;
+      document.getElementById('gl-v-artist').textContent = glName(it) ? (it.artist || '') : '';
       const orig = glKind === 'originals';
       const facts = document.getElementById('gl-v-facts');
       facts.hidden = !orig;
@@ -5958,7 +6206,7 @@
       const it = glList[glIdx];
       openInquiryModal({ artistName: it.artist || 'Southern Eclipse Agency', pieceTitle: glKind === 'originals'
         ? 'Original art: ' + (it.title || 'piece ' + (glIdx + 1)) + (it.price && it.status !== 'sold' && it.status !== 'nfs' ? ` (${it.price})` : '') + (it.status === 'sold' ? ' (sold, asking for a similar one)' : '')
-        : 'Gallery: ' + (it.title || 'card ' + (glIdx + 1)) });
+        : 'Gallery: ' + (glName(it) || 'card ' + (glIdx + 1)) });
     });
     document.getElementById('gl-v-more').addEventListener('click', () => {
       const it = glList[glIdx];
@@ -6004,6 +6252,7 @@
                 : `<button type="button" class="gl-eback" onclick="pickGalleryFile(${i}, true)">+ Add back (flip)</button>`}
             </div>
             <label>${orig ? 'Title' : 'Card name'}<input type="text" value="${escapeHtml(it.title || '')}" oninput="updateGalleryItem(${i}, 'title', this.value)" /></label>
+            ${orig ? '' : `<label>Sketch name (optional)<input type="text" value="${escapeHtml(it.sketch || '')}" oninput="updateGalleryItem(${i}, 'sketch', this.value)" /></label>`}
             <label>Artist<input type="text" list="gl-artists" autocomplete="off" value="${escapeHtml(it.artist || '')}" oninput="updateGalleryItem(${i}, 'artist', this.value)" /></label>
             ${orig ? `
             <label>Technique<input type="text" placeholder="Pencil on paper" value="${escapeHtml(it.medium || '')}" oninput="updateGalleryItem(${i}, 'medium', this.value)" /></label>
@@ -6012,7 +6261,7 @@
               <label>Price<input type="text" placeholder="$120 USD" value="${escapeHtml(it.price || '')}" oninput="updateGalleryItem(${i}, 'price', this.value)" /></label>
             </div>
             <label>Status<select onchange="updateGalleryItem(${i}, 'status', this.value)">${Object.entries(GL_STATUS).map(([k, v]) => `<option value="${k}" ${(it.status || 'available') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>` : ''}
-            <label>Note (optional)<textarea rows="2" oninput="updateGalleryItem(${i}, 'note', this.value)">${escapeHtml(it.note || '')}</textarea></label>
+            <label>Note (shown on the gallery page, optional)<textarea rows="4" oninput="updateGalleryItem(${i}, 'note', this.value)">${escapeHtml(it.note || '')}</textarea></label>
             <div class="gl-erow">
               <button type="button" aria-label="Move earlier" title="Move earlier" onclick="moveGalleryItem(${i}, ${i - 1})">←</button>
               <input type="number" min="1" max="${n}" value="${i + 1}" aria-label="Position" title="Position" onchange="moveGalleryItem(${i}, this.value - 1)" />
@@ -7626,6 +7875,16 @@
       iqArtist = siteData.artists.find((a) => a.name.trim() === String(artistName).trim()) || null;
       iqCards = iqArtist ? getInquiryCards(iqArtist) : [];
       iqChosen = new Set(cards);
+      // Asking about one specific piece shows that piece. Anything else asks what kind of work they want, from that artist's own list.
+      const fixed = /\(\$?\s*\d[^()]*\)\s*$|^Original art:/i.test(pieceTitle);
+      const types = iqArtist && !fixed ? (iqArtist.workTypes || []) : [];
+      const sel = document.getElementById('inq-type');
+      sel.innerHTML = ['Not sure yet', ...types].map((t) => `<option>${escapeHtml(t)}</option>`).join('');
+      sel.disabled = !types.length;
+      document.getElementById('inq-type-box').hidden = !types.length;
+      const showPiece = !types.length || /^(Gallery|AP Selection):/i.test(pieceTitle);
+      document.getElementById('inq-piece-box').hidden = !showPiece;
+      document.getElementById('inq-piece-box').classList.toggle('sm:col-span-2', showPiece && types.length > 0);
       document.getElementById('inq-cards').hidden = !iqCards.length;
       document.getElementById('iq-search').value = '';
       // One specific piece already chosen (e.g. "Koma ($180 USD)"): keep the list folded so it doesn't get in the way
@@ -7658,7 +7917,8 @@
       cardListIdx = idx;
       cardDraft = getArtistCards(a);
       cardRemoved = new Set();
-      document.getElementById('cardlist-title').textContent = 'Card list · ' + a.name;
+      document.getElementById('cardlist-title').textContent = 'Inquiry options · ' + a.name;
+      document.getElementById('cl-types').value = (a.workTypes || []).join('\n');
       ['cl-search', 'cl-url', 'cl-text'].forEach((id) => { document.getElementById(id).value = ''; });
       document.getElementById('cl-hide').checked = !!a.hideSoldOut;
       cardListStatus('Set and number are optional: they pick the exact picture. *F* means foil.');
@@ -7703,7 +7963,7 @@
       });
       if (added || dup) box.value = '';
       cardDraft.sort((a, b) => a.name.localeCompare(b.name));
-      cardListStatus(added || dup ? `${added} added${dup ? `, ${dup} already in the list` : ''}. Press "Save list" to keep the changes.` : 'Paste or import some cards first.');
+      cardListStatus(added || dup ? `${added} added${dup ? `, ${dup} already in the list` : ''}. Press "Save" to keep the changes.` : 'Paste or import some cards first.');
       renderCardList();
     }
     async function importCardList() {
@@ -7733,13 +7993,14 @@
           (it.moxfield || it.moxfieldPopup).deckList = text;
         });
       }
+      a.workTypes = [...new Set(document.getElementById('cl-types').value.split(/\r?\n/).map((t) => t.trim()).filter(Boolean))];
       if (own) a.inquiryCards = own; else delete a.inquiryCards;
       if (sold.length) a.cardsSoldOut = sold; else delete a.cardsSoldOut;
       if (document.getElementById('cl-hide').checked) a.hideSoldOut = true; else delete a.hideSoldOut;
       markDirty();
       closeCardList();
       renderArtists();
-      showToast('Card list updated (click Publish Changes to save)');
+      showToast('Inquiry options updated (click Publish Changes to save)');
     }
 
     function closeInquiryModal() {
@@ -7955,8 +8216,9 @@
 
       const isBanner = mode === 'banner';
       const isShipping = mode === 'shipping';
-      document.getElementById('img-ed-preview-box').style.aspectRatio = isBanner ? '21 / 9' : '';
-      document.getElementById('img-ed-title').textContent = isBanner ? 'Cover Banner Photos & Framing' : isShipping ? 'Packaging Photos & Framing' : mode === 'about' ? 'About Photo' : mode === 'booster' ? 'First Series Photo' : mode === 'merch' ? 'Merch Photo' : 'Card Photos & Framing';
+      document.getElementById('img-ed-preview-box').style.aspectRatio = isBanner ? '21 / 9' : mode === 'band' ? '5 / 7' : '';
+      document.getElementById('img-ed-preview-box').style.maxWidth = mode === 'band' ? '15rem' : '';
+      document.getElementById('img-ed-title').textContent = isBanner ? 'Cover Banner Photos & Framing' : isShipping ? 'Packaging Photos & Framing' : mode === 'band' ? 'Artist Band Art & Framing' : mode === 'about' ? 'About Photo' : mode === 'booster' ? 'First Series Photo' : mode === 'merch' ? 'Merch Photo' : 'Card Photos & Framing';
 
       if (isBanner) {
         editorSlides = window.getCoverSlides().map((s) => ({ url: s.url, fit: s.fit, posX: s.posX, posY: s.posY, zoom: s.zoom, link: s.link || '', linkLabel: s.linkLabel || '', mUrl: s.mUrl || '', mPosX: s.mPosX, mPosY: s.mPosY, mZoom: s.mZoom }));
@@ -8001,6 +8263,12 @@
         editorActiveSlideIdx = 0;
         carouselBar.classList.add('hidden');
         framingBox.classList.add('hidden');
+      } else if (mode === 'band') {
+        const art = getBandArt(siteData.artists[artistIdx]) || { url: 'https://placehold.co/1200x800/DCE2E8/4A5564?text=Artwork' };
+        editorSlides = [{ url: art.url, fit: 'cover', posX: art.posX ?? 50, posY: art.posY ?? 50, zoom: art.zoom ?? 100 }];
+        editorActiveSlideIdx = 0;
+        carouselBar.classList.add('hidden');
+        framingBox.classList.remove('hidden');
       } else if (mode === 'avatar') {
         editorSlides = [{
           url: siteData.artists[artistIdx].avatar,
@@ -8242,7 +8510,7 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = activeImageTarget.mode === 'banner' ? 2400 : 1200;
+          const maxDim = activeImageTarget.mode === 'banner' ? 2400 : activeImageTarget.mode === 'band' ? 1600 : 1200;
           let width = img.width;
           let height = img.height;
 
@@ -8275,6 +8543,7 @@
             previewUrl: webpDataUrl
           };
           editorSlides[editorActiveSlideIdx].url = targetPath;
+          if (activeImageTarget.mode === 'band') Object.assign(editorSlides[editorActiveSlideIdx], { posX: 50, posY: 50, zoom: 100 });
 
           syncImageEditorView();
 
@@ -8341,6 +8610,17 @@
         return;
       }
 
+      if (activeImageTarget.mode === 'band') {
+        const a = siteData.artists[activeImageTarget.artistIdx], sl = editorSlides[0];
+        if (sl && sl.url && !/placehold\.co/i.test(sl.url)) a.bandArt = { url: sl.url, posX: sl.posX, posY: sl.posY, zoom: sl.zoom };
+        else delete a.bandArt;
+        markDirty();
+        closeImageEditorModal();
+        renderArtistBand();
+        showToast('Art updated (click Publish Changes to save to GitHub)');
+        return;
+      }
+
       if (activeImageTarget.mode === 'about') {
         const u = editorSlides[0] && editorSlides[0].url;
         getAbout(true).photo = (u && !/placehold\.co/i.test(u)) ? u : '';
@@ -8377,6 +8657,7 @@
       markDirty();
       closeImageEditorModal();
       renderArtists();
+      if (mode === 'avatar') renderArtistBand();
       showToast('Photos & framing updated (click Publish Changes to save to GitHub)');
     }
 
